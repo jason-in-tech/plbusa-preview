@@ -71,7 +71,7 @@ body {
   background-color: var(--paper);
   color: var(--ink-body);
   font-family: var(--font-sans);
-  font-size: 18.5px;
+  font-size: 1.156rem;
   line-height: 1.9;
   font-feature-settings: "palt" 1;
   -webkit-font-smoothing: antialiased;
@@ -332,18 +332,26 @@ html[lang="en"] .nav-link {
 .menu-toggle {
   display: none;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  justify-content: center;
+  gap: 6px;
   background: transparent;
-  border: none;
-  border-top: 1px solid var(--line);
-  padding: 12px 20px;
-  min-height: 50px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  padding: 6px 12px;
+  min-height: 38px;
   font-family: var(--font-serif);
-  font-size: 16.5px;
+  font-size: 14.5px;
   letter-spacing: 0.1em;
   color: var(--ink);
   cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.menu-toggle-icon {
+  font-size: 15px;
+  color: var(--wisteria);
+  line-height: 1;
 }
 
 /* ---- BUTTONS (Restrained, High-Craft) ---- */
@@ -356,7 +364,7 @@ html[lang="en"] .nav-link {
   padding: 10px 28px;
   border-radius: 2px;
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-decoration: none;
@@ -522,7 +530,7 @@ html[lang="en"] .hero-title {
 }
 
 .hero-lead {
-  font-size: 18.5px;
+  font-size: 1.15rem;
   line-height: 2;
   color: var(--ink-body);
   margin: 0 0 34px;
@@ -544,7 +552,7 @@ html[lang="en"] .hero-title {
   gap: 8px 18px;
   padding-top: 18px;
   border-top: 1px solid var(--gold-line);
-  font-size: 15.5px;
+  font-size: 0.96rem;
   color: var(--ink-muted);
   letter-spacing: 0.06em;
 }
@@ -712,14 +720,14 @@ html[lang="en"] .sec-title {
 }
 
 .pillar-col p {
-  font-size: 16.5px;
+  font-size: 1.03rem;
   line-height: 1.85;
   color: var(--ink-muted);
   margin: 0 0 28px;
 }
 
 .pillar-more {
-  font-size: 15.5px;
+  font-size: 0.97rem;
   color: var(--wisteria);
   letter-spacing: 0.1em;
   font-weight: 500;
@@ -770,7 +778,7 @@ html[lang="en"] .sec-title {
 }
 
 .sched-desc {
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink-muted);
   margin: 0;
   line-height: 1.8;
@@ -787,7 +795,7 @@ html[lang="en"] .sec-title {
 }
 
 .venue-text {
-  font-size: 17px;
+  font-size: 1.06rem;
   color: var(--ink);
 }
 
@@ -863,7 +871,7 @@ html[lang="en"] .sec-title {
 }
 
 .ledger-meta {
-  font-size: 15.5px;
+  font-size: 0.97rem;
   color: var(--ink-muted);
   margin: 0;
 }
@@ -968,7 +976,7 @@ html[lang="en"] .page-h1 {
 }
 
 .page-lead {
-  font-size: 17.5px;
+  font-size: 1.08rem;
   color: var(--ink-muted);
   max-width: 42em;
   margin: 0;
@@ -1270,7 +1278,7 @@ html[lang="en"] .page-h1 {
 }
 
 .step-col p {
-  font-size: 15.5px;
+  font-size: 0.97rem;
   color: var(--ink-muted);
   margin: 0;
   line-height: 1.78;
@@ -1493,7 +1501,7 @@ html[lang="en"] .page-h1 {
 
 .site-footer p,
 .site-footer li {
-  font-size: 15.5px;
+  font-size: 0.97rem;
   color: #C9BFB0;
   margin: 0 0 8px;
   line-height: 1.75;
@@ -1573,7 +1581,8 @@ html[lang="en"] .page-h1 {
 
 @media (max-width: 780px) {
   body {
-    font-size: 16.5px;
+    font-size: 1.03rem;
+    line-height: 1.85;
   }
 
   .container,
@@ -1583,45 +1592,87 @@ html[lang="en"] .page-h1 {
     max-width: 100%;
   }
 
-  .hero-actions .btn,
-  .venue-actions .btn {
-    width: 100%;
-  }
-
-  .ledger-row {
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 14px;
-    padding: 22px 0;
-  }
-
-  .ledger-row > div {
-    min-width: 0;
-  }
-
+  /* Refined 2-Row Kyoto Mobile Header */
   .header-top {
     flex-wrap: wrap;
-    padding: 12px 0;
+    padding: 10px 0 6px;
+    gap: 8px 12px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
   }
 
   .brand-title {
-    font-size: 1.12rem;
+    font-size: 17px;
     letter-spacing: 0.08em;
-  }
-  .brand-sub {
-    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .font-scale-wrap,
+  html[lang="en"] .brand-title {
+    font-size: 16.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  /* Slim Hairline Utility Bar: Language (left) + Font Scale (right) ALWAYS visible */
+  .header-utils {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(228, 221, 208, 0.75);
+  }
+
+  .lang-wrap {
+    order: 1;
+  }
+
+  .font-scale-wrap {
+    order: 2;
+    display: inline-flex;
+  }
+
   .header-divider {
     display: none;
   }
 
-  .menu-toggle {
-    display: flex;
+  .util-btn {
+    font-size: 13.5px;
+    min-height: 36px;
+    padding: 0 6px;
+  }
+
+  .util-sep {
+    height: 12px;
+    margin: 0 2px;
   }
 
   .site-nav {
     display: none;
+    background: var(--paper);
   }
   .site-nav.open {
     display: block;
@@ -1635,34 +1686,256 @@ html[lang="en"] .page-h1 {
 
   .nav-link {
     width: 100%;
-    padding: 13px 20px;
+    padding: 12px 20px;
+    min-height: 46px;
     border-bottom: 1px solid var(--line);
   }
   .nav-link::after {
     display: none;
   }
 
+  /* Scenic Kyoto Mobile Hero: Clear top flower/wisteria reveal -> soft washi mist */
   .kyoto-hero {
-    min-height: 520px;
-    background-position: 75% center;
-  }
-  .kyoto-hero::before {
-    background:
-      linear-gradient(180deg, rgba(250, 247, 241, 0.84) 0%, rgba(250, 247, 241, 0.72) 65%, var(--paper) 100%);
-  }
-  .hero-inner {
-    padding: 48px 0 56px;
+    min-height: 540px;
+    align-items: flex-end;
+    background-position: 82% top;
+    background-size: cover;
   }
 
+  .kyoto-hero::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(250, 247, 241, 0.08) 0%,
+        rgba(250, 247, 241, 0.28) 24%,
+        rgba(250, 247, 241, 0.80) 46%,
+        rgba(250, 247, 241, 0.94) 76%,
+        var(--paper) 100%
+      );
+  }
+
+  .hero-inner {
+    padding: 136px 0 40px;
+  }
+
+  .hero-motto {
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .hero-motto::before {
+    width: 22px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.95rem, 8.2vw, 2.55rem);
+    line-height: 1.32;
+    letter-spacing: 0.14em;
+    margin-bottom: 16px;
+  }
+
+  html[lang="en"] .hero-title {
+    font-size: clamp(2rem, 8vw, 2.6rem);
+  }
+
+  .hero-lead {
+    font-size: 1rem;
+    line-height: 1.85;
+    margin-bottom: 24px;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .hero-actions .btn,
+  .venue-actions .btn {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.94rem;
+    letter-spacing: 0.06em;
+  }
+
+  .hero-hours-line {
+    width: 100%;
+    padding-top: 14px;
+    gap: 4px 12px;
+    font-size: 0.88rem;
+  }
+
+  /* Rhythmic Mobile Sections */
   .section {
-    padding: 58px 0;
+    padding: 46px 0;
+  }
+
+  .section-tight {
+    padding: 36px 0;
+  }
+
+  .sec-head {
+    margin-bottom: 26px;
+    gap: 10px;
+  }
+
+  .sec-title {
+    font-size: 1.55rem;
+  }
+
+  .pillar-col {
+    padding: 26px 0;
+  }
+
+  .pillar-col h2 {
+    font-size: 1.28rem;
+    margin-bottom: 10px;
+  }
+
+  .pillar-col p {
+    margin-bottom: 18px;
+  }
+
+  .schedule-grid {
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .sched-col {
+    padding-left: 16px;
+  }
+
+  .venue-row {
+    padding-top: 22px;
+    gap: 14px;
+  }
+
+  .venue-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+  }
+
+  /* Refined Compact Mobile Ledger */
+  .ledger-row {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 20px 0;
+    align-items: start;
+  }
+
+  .ledger-row > div {
+    min-width: 0;
+  }
+
+  .ledger-date {
+    padding-right: 12px;
+  }
+
+  .ledger-day {
+    font-size: 1.75rem;
+  }
+
+  .ledger-ym {
+    font-size: 11.5px;
+  }
+
+  .ledger-row h3 {
+    font-size: 1.1rem;
+  }
+
+  .ledger-row .btn {
+    grid-column: 2;
+    width: auto;
+    justify-self: start;
+    min-height: 38px;
+    padding: 6px 16px;
+    font-size: 0.88rem;
+  }
+
+  /* Balanced Mobile Gallery */
+  .story-split {
+    gap: 32px;
   }
 
   .story-photos {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 10px;
+  }
+
+  .gallery-mat {
+    padding: 5px;
+  }
+
+  .gallery-mat.main img {
+    height: 195px;
+  }
+
+  .gallery-mat.side img {
+    height: 155px;
+  }
+
+  .gallery-mat figcaption {
+    font-size: 11.5px;
+    padding: 6px 2px 1px;
+  }
+
+  .sutra-callout {
+    font-size: 1.16rem;
+    padding-left: 16px;
+    margin-bottom: 18px;
+  }
+
+  /* Mobile Inner Pages */
+  .page-header {
+    padding: 32px 0 28px;
+  }
+
+  .page-h1 {
+    font-size: 1.75rem;
+  }
+
+  .editorial-block {
+    padding: 32px 0;
+  }
+
+  .tab-bar {
+    gap: 18px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-btn {
+    white-space: nowrap;
+    font-size: 1rem;
   }
 
   .care-banner {
-    padding: 28px 22px;
+    padding: 24px 20px;
+    gap: 18px;
+  }
+
+  .care-banner .btn {
+    width: 100%;
+  }
+
+  .guide-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px 2px;
+  }
+
+  .site-footer {
+    padding: 44px 0 28px;
+  }
+
+  .footer-grid {
+    gap: 28px;
+    padding-bottom: 28px;
   }
 }

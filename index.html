@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261205b" />
+  <link rel="stylesheet" href="styles.css?v=20261205c" />
 </head>
 <body>
   <a href="#main-content" class="skip-link" data-tc="跳至主要內容" data-en="Skip to main content">跳至主要內容</a>
@@ -29,6 +29,11 @@
           </div>
         </a>
 
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="primaryNav">
+          <span data-tc="選單" data-en="Menu">選單</span>
+          <span class="menu-toggle-icon" id="menuToggleState">☰</span>
+        </button>
+
         <div class="header-utils">
           <div class="util-group font-scale-wrap" role="group" aria-label="Text size">
             <button type="button" class="util-btn font-scale-btn active" data-scale="100" title="標準字體 Standard" data-tc="標準字" data-en="A">標準字</button>
@@ -38,7 +43,7 @@
 
           <span class="header-divider" aria-hidden="true"></span>
 
-          <div class="util-group" role="group" aria-label="Language switcher">
+          <div class="util-group lang-wrap" role="group" aria-label="Language switcher">
             <button type="button" class="util-btn lang-btn active" data-lang="tc">繁體</button>
             <span class="util-sep" aria-hidden="true"></span>
             <button type="button" class="util-btn lang-btn" data-lang="sc">简体</button>
@@ -48,11 +53,6 @@
         </div>
       </div>
     </div>
-
-    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="primaryNav">
-      <span data-tc="選單導覽" data-en="Menu">選單導覽</span>
-      <span id="menuToggleState">＋</span>
-    </button>
 
     <nav class="site-nav" id="primaryNav" aria-label="Main navigation">
       <div class="container">
@@ -188,7 +188,7 @@
 
             <div class="sched-col">
               <span class="sched-tag" data-tc="灣區共修 · 線上讀書會" data-en="Milpitas &amp; Reading Club">灣區共修 · 線上讀書會</span>
-              <h3 class="sched-time" data-tc="Milpitas 第四週六 ｜ 讀書會 週二晚" data-en="Milpitas 4th Sat · Reading Club Tue">Milpitas 第四週六 ｜ 讀書會 週二晚</h3>
+              <h3 class="sched-time" data-tc="Milpitas 第三週六 ｜ 讀書會 週二晚" data-en="Milpitas 3rd Sat · Reading Club Tue">Milpitas 第三週六 ｜ 讀書會 週二晚</h3>
               <p class="sched-desc" data-tc="Milpitas 10:00 am – 1:00 pm；線上讀書會每月第二、四週二 8:00 – 9:00 pm" data-en="Milpitas 10:00 am – 1:00 pm; Online Reading Club 2nd &amp; 4th Tue, 8:00 – 9:00 pm">
                 Milpitas 10:00 am – 1:00 pm；線上讀書會每月第二、四週二 8:00 – 9:00 pm
               </p>
@@ -407,7 +407,7 @@
                 <div>
                   <h2 data-tc="苗畢達 Milpitas 現場共修" data-en="Milpitas In-Person Practice">苗畢達 Milpitas 現場共修</h2>
                   <p><strong data-tc="活動內容：" data-en="Program: ">活動內容：</strong><span data-tc="念佛共修暨淨土宗法義學習" data-en="Group Amitabha recitation &amp; Dharma sharing">念佛共修暨淨土宗法義學習</span></p>
-                  <p><strong data-tc="共修時間：" data-en="Schedule: ">共修時間：</strong><span data-tc="每月第四個星期六 10:00 am – 1:00 pm" data-en="4th Saturday of each month, 10:00 am – 1:00 pm">每月第四個星期六 10:00 am – 1:00 pm</span></p>
+                  <p><strong data-tc="共修時間：" data-en="Schedule: ">共修時間：</strong><span data-tc="每月第三個星期六 10:00 am – 1:00 pm" data-en="3rd Saturday of each month, 10:00 am – 1:00 pm">每月第三個星期六 10:00 am – 1:00 pm</span></p>
                   <p><strong data-tc="共修地點：" data-en="Location: ">共修地點：</strong>2125 Uridias Ranch Rd, Milpitas, CA 95035</p>
                   <p style="font-size:15px;color:var(--ink-muted);" data-tc="* 如有變動，請以每月共修海報為準" data-en="* Please refer to the monthly poster in case of schedule updates">* 如有變動，請以每月共修海報為準</p>
                   <a class="btn btn-hairline" href="https://maps.google.com/?q=2125+Uridias+Ranch+Rd+Milpitas+CA+95035" target="_blank" rel="noopener noreferrer" data-tc="開啟 Google 地圖" data-en="Open in Google Maps">開啟 Google 地圖</a>
@@ -961,8 +961,8 @@
           targetView: 'practice'
         },
         {
-          date: '2026-12-26',
-          day: '26',
+          date: '2026-12-19',
+          day: '19',
           ymTc: '2026 · 12月',
           ymEn: 'Dec 2026',
           catTc: '灣區現場共修',
@@ -1046,7 +1046,7 @@
         if (nav && nav.classList.contains('open')) {
           nav.classList.remove('open');
           toggle.setAttribute('aria-expanded', 'false');
-          document.getElementById('menuToggleState').textContent = '＋';
+          document.getElementById('menuToggleState').textContent = '☰';
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1105,7 +1105,7 @@
           const nav = document.getElementById('primaryNav');
           const open = nav.classList.toggle('open');
           menuToggle.setAttribute('aria-expanded', String(open));
-          document.getElementById('menuToggleState').textContent = open ? '－' : '＋';
+          document.getElementById('menuToggleState').textContent = open ? '✕' : '☰';
         });
       }
 
@@ -1120,7 +1120,14 @@
       const params = new URLSearchParams(window.location.search);
       const initLang = ['tc', 'sc', 'en'].includes(params.get('lang')) ? params.get('lang') : 'tc';
       const initView = params.get('view');
+      const initScale = params.get('scale');
       applyLang(initLang);
+      if (['100', '112', '124'].includes(initScale)) {
+        document.documentElement.style.fontSize = initScale + '%';
+        document.querySelectorAll('.font-scale-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-scale') === initScale);
+        });
+      }
       if (initView && document.getElementById('view-' + initView)) {
         switchView(initView);
       }
