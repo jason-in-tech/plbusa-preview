@@ -81,6 +81,7 @@
     <div id="view-home" class="page-view active">
       <!-- Full-Bleed Kyoto Temple Hero -->
       <section class="kyoto-hero">
+        <canvas class="hero-petals-canvas" id="heroPetals" aria-hidden="true"></canvas>
         <div class="container">
           <div class="hero-inner">
             <div class="hero-copy">
@@ -1123,6 +1124,304 @@
       if (initView && document.getElementById('view-' + initView)) {
         switchView(initView);
       }
+
+      // Serene Kyoto hero botanical drift (lotus petals, wisteria blossoms, sage leaves, gold-leaf motes)
+      (function initHeroPetals() {
+        const canvas = document.getElementById('heroPetals');
+        const hero = canvas && canvas.closest('.kyoto-hero');
+        if (!canvas || !hero) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+        let particles = [];
+        let rafId = null;
+        let lastTime = 0;
+        let isVisible = true;
+
+        function rand(min, max) {
+          return min + Math.random() * (max - min);
+        }
+
+        function createParticle(kind, scatterY) {
+          const isMobile = width < 780;
+          // Bias spawn gently toward upper-right wisteria & lotus area
+          const xBias = Math.random() < 0.72 ? rand(width * 0.34, width * 1.06) : rand(width * 0.05, width * 0.55);
+          const y = scatterY ? rand(0, height * 0.92) : rand(-48, -10);
+
+          if (kind === 'lotus') {
+            return {
+              kind,
+              x: xBias,
+              y,
+              size: isMobile ? rand(10, 15) : rand(13, 21),
+              vy: rand(15, 27),
+              vx: rand(-18, -7),
+              swayAmp: rand(14, 28),
+              swayFreq: rand(0.45, 0.9),
+              swayPhase: rand(0, Math.PI * 2),
+              rot: rand(0, Math.PI * 2),
+              rotSpeed: rand(-0.45, 0.45),
+              flip: rand(0, Math.PI * 2),
+              flipSpeed: rand(0.55, 1.15),
+              opacity: rand(0.72, 0.92)
+            };
+          }
+          if (kind === 'wisteria') {
+            return {
+              kind,
+              x: rand(width * 0.42, width * 1.05),
+              y,
+              size: isMobile ? rand(7.5, 11.5) : rand(9, 14),
+              vy: rand(17, 30),
+              vx: rand(-19, -7),
+              swayAmp: rand(11, 22),
+              swayFreq: rand(0.6, 1.1),
+              swayPhase: rand(0, Math.PI * 2),
+              rot: rand(0, Math.PI * 2),
+              rotSpeed: rand(-0.6, 0.6),
+              flip: rand(0, Math.PI * 2),
+              flipSpeed: rand(0.75, 1.4),
+              opacity: rand(0.62, 0.85)
+            };
+          }
+          if (kind === 'leaf') {
+            return {
+              kind,
+              x: xBias,
+              y,
+              size: isMobile ? rand(11, 16) : rand(14, 21),
+              vy: rand(12, 22),
+              vx: rand(-15, -5),
+              swayAmp: rand(18, 34),
+              swayFreq: rand(0.38, 0.72),
+              swayPhase: rand(0, Math.PI * 2),
+              rot: rand(-0.8, 0.8),
+              rotSpeed: rand(-0.28, 0.28),
+              flip: rand(0, Math.PI * 2),
+              flipSpeed: rand(0.4, 0.85),
+              opacity: rand(0.58, 0.82)
+            };
+          }
+          // Fine matte gold-leaf incense dust
+          return {
+            kind: 'gold',
+            x: rand(width * 0.28, width * 0.98),
+            y: scatterY ? rand(height * 0.05, height * 0.9) : rand(height * 0.1, height * 0.95),
+            size: rand(1.4, 2.8),
+            vy: rand(-5, 7),
+            vx: rand(-6, -1.5),
+            swayAmp: rand(4, 10),
+            swayFreq: rand(0.35, 0.7),
+            swayPhase: rand(0, Math.PI * 2),
+            rot: 0,
+            rotSpeed: 0,
+            flip: rand(0, Math.PI * 2),
+            flipSpeed: rand(0.8, 1.6),
+            opacity: rand(0.28, 0.62)
+          };
+        }
+
+        function seedParticles() {
+          const compact = width < 780;
+          const counts = compact
+            ? { lotus: 6, wisteria: 5, leaf: 3, gold: 8 }
+            : { lotus: 12, wisteria: 10, leaf: 6, gold: 16 };
+          particles = [];
+          Object.keys(counts).forEach(kind => {
+            for (let i = 0; i < counts[kind]; i++) {
+              particles.push(createParticle(kind, true));
+            }
+          });
+        }
+
+        function resize() {
+          const rect = hero.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = rect.width;
+          height = rect.height;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (particles.length === 0) seedParticles();
+        }
+
+        function drawLotusPetal(p) {
+          const s = p.size;
+          ctx.shadowColor = 'rgba(85, 64, 72, 0.14)';
+          ctx.shadowBlur = 4;
+          const grad = ctx.createLinearGradient(0, -s, 0, s);
+          grad.addColorStop(0, '#FDF7F4');
+          grad.addColorStop(0.52, '#F0CECA');
+          grad.addColorStop(1, '#D69E9C');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.bezierCurveTo(s * 0.68, -s * 0.48, s * 0.56, s * 0.58, 0, s * 0.92);
+          ctx.bezierCurveTo(-s * 0.56, s * 0.58, -s * 0.68, -s * 0.48, 0, -s);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(165, 114, 110, 0.34)';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(174, 134, 104, 0.32)';
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.72);
+          ctx.quadraticCurveTo(s * 0.06, 0, 0, s * 0.78);
+          ctx.stroke();
+        }
+
+        function drawWisteriaPetal(p) {
+          const s = p.size;
+          ctx.shadowColor = 'rgba(70, 59, 102, 0.14)';
+          ctx.shadowBlur = 3;
+          const grad = ctx.createLinearGradient(0, -s, 0, s);
+          grad.addColorStop(0, '#E7DEF2');
+          grad.addColorStop(0.55, '#BEA9D8');
+          grad.addColorStop(1, '#8E78B0');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.85);
+          ctx.bezierCurveTo(s * 0.78, -s * 0.5, s * 0.72, s * 0.68, 0, s * 0.82);
+          ctx.bezierCurveTo(-s * 0.72, s * 0.68, -s * 0.78, -s * 0.5, 0, -s * 0.85);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        function drawLeaf(p) {
+          const s = p.size;
+          ctx.shadowColor = 'rgba(65, 74, 54, 0.12)';
+          ctx.shadowBlur = 3;
+          const grad = ctx.createLinearGradient(-s, 0, s, 0);
+          grad.addColorStop(0, '#BFC8AA');
+          grad.addColorStop(0.55, '#8F9C79');
+          grad.addColorStop(1, '#6C7A5B');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-s, 0);
+          ctx.quadraticCurveTo(0, -s * 0.52, s, 0);
+          ctx.quadraticCurveTo(0, s * 0.46, -s, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(250, 247, 241, 0.5)';
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.82, 0);
+          ctx.quadraticCurveTo(0, -s * 0.05, s * 0.82, 0);
+          ctx.stroke();
+        }
+
+        function drawGoldMote(p) {
+          const shimmer = 0.5 + 0.5 * Math.sin(p.flip);
+          const r = p.size * (0.85 + 0.3 * shimmer);
+          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+          grad.addColorStop(0, 'rgba(232, 202, 138, 0.95)');
+          grad.addColorStop(0.45, 'rgba(205, 170, 102, 0.45)');
+          grad.addColorStop(1, 'rgba(205, 170, 102, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function render(ts) {
+          if (!isVisible) {
+            rafId = null;
+            return;
+          }
+          if (!lastTime) lastTime = ts;
+          const dt = Math.min((ts - lastTime) / 1000, 0.05);
+          lastTime = ts;
+
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.swayPhase += p.swayFreq * dt;
+            p.flip += p.flipSpeed * dt;
+            p.rot += p.rotSpeed * dt;
+
+            const swayVx = Math.cos(p.swayPhase) * p.swayAmp;
+            p.x += (p.vx + swayVx) * dt;
+            p.y += p.vy * dt;
+
+            // Recycle smoothly once outside bounds
+            if (p.kind === 'gold') {
+              if (p.x < -20 || p.y < -20 || p.y > height + 20) {
+                particles[i] = createParticle('gold', false);
+                particles[i].x = rand(width * 0.45, width * 1.02);
+                continue;
+              }
+            } else if (p.y > height + 36 || p.x < -48) {
+              particles[i] = createParticle(p.kind, false);
+              continue;
+            }
+
+            // Softly fade near top, bottom washi dissolve, and left typography zone
+            const edgeTop = Math.min(1, Math.max(0, (p.y + 24) / 70));
+            const edgeBottom = Math.min(1, Math.max(0, (height - p.y) / (height * 0.22)));
+            const leftSoften = width >= 780 ? (0.42 + 0.58 * Math.min(1, Math.max(0, (p.x - width * 0.12) / (width * 0.42)))) : 0.72;
+            const alpha = p.opacity * edgeTop * edgeBottom * leftSoften;
+            if (alpha <= 0.02) continue;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+
+            if (p.kind === 'gold') {
+              drawGoldMote(p);
+            } else {
+              // Gentle 3D leaf/petal flutter
+              const tiltY = 0.42 + 0.58 * Math.abs(Math.cos(p.flip));
+              ctx.scale(1, tiltY);
+              if (p.kind === 'lotus') drawLotusPetal(p);
+              else if (p.kind === 'wisteria') drawWisteriaPetal(p);
+              else drawLeaf(p);
+            }
+            ctx.restore();
+          }
+
+          rafId = window.requestAnimationFrame(render);
+        }
+
+        function start() {
+          if (rafId !== null || !isVisible) return;
+          lastTime = 0;
+          rafId = window.requestAnimationFrame(render);
+        }
+
+        resize();
+        start();
+
+        window.addEventListener('resize', () => {
+          resize();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          isVisible = !document.hidden;
+          if (isVisible) start();
+        });
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(entries => {
+            isVisible = !document.hidden && entries[0].isIntersecting;
+            if (isVisible) start();
+          }, { threshold: 0.05 });
+          io.observe(hero);
+        }
+      })();
     })();
   </script>
 </body>
