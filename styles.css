@@ -1319,46 +1319,355 @@ html[lang="en"] .page-h1 {
   letter-spacing: 0.08em;
 }
 
-/* Highlights Photo Gallery */
-.photo-triptych {
+/* Highlights Kyoto Exhibition Gallery (Photos & Videos) */
+.album-featured {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-  margin-bottom: 52px;
+  grid-template-columns: 1.28fr 0.72fr;
+  gap: 36px;
+  align-items: center;
+  padding-bottom: 44px;
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--line-strong);
+  cursor: pointer;
 }
 
-.photo-piece {
+.album-featured .exhibit-frame {
+  margin-bottom: 0;
+}
+
+.album-featured .exhibit-media {
+  aspect-ratio: 16 / 10;
+}
+
+.album-featured h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+
+.album-featured p {
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin: 0 0 24px;
+  line-height: 1.85;
+}
+
+.albums-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px 28px;
+}
+
+.album-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.exhibit-frame {
+  position: relative;
+  background: var(--surface);
+  padding: 9px;
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+  transition: border-color 0.25s ease;
+}
+
+.album-card:hover .exhibit-frame,
+.album-featured:hover .exhibit-frame,
+.video-card:hover .exhibit-frame,
+.video-featured:hover .exhibit-frame {
+  border-color: var(--gold-soft);
+}
+
+.exhibit-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--paper-soft);
+}
+
+.exhibit-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.album-card:hover .exhibit-media img,
+.album-featured:hover .exhibit-media img,
+.video-card:hover .exhibit-media img,
+.video-featured:hover .exhibit-media img {
+  transform: scale(1.035);
+}
+
+.exhibit-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(28, 25, 23, 0.72);
+  color: #FAF7F1;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-left: 2px solid var(--gold-soft);
+}
+
+.exhibit-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.exhibit-date::before {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.album-card h3,
+.video-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+
+.album-card p,
+.video-card p {
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+  margin: 0 0 14px;
+  line-height: 1.75;
+}
+
+.exhibit-more {
+  margin-top: auto;
+  font-size: 0.94rem;
+  color: var(--wisteria);
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exhibit-more::after {
+  content: "→";
+  transition: transform 0.2s ease;
+}
+
+.album-card:hover .exhibit-more::after,
+.album-featured:hover .exhibit-more::after {
+  transform: translateX(4px);
+}
+
+/* Kyoto Video Cinema Grid */
+.video-featured {
+  display: grid;
+  grid-template-columns: 1.38fr 0.62fr;
+  gap: 36px;
+  align-items: center;
+  padding-bottom: 44px;
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.video-featured h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+
+.video-featured p {
+  font-size: 1rem;
+  color: var(--ink-muted);
+  margin: 0 0 22px;
+  line-height: 1.85;
+}
+
+.video-featured .exhibit-more {
+  cursor: pointer;
+}
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 40px 32px;
+}
+
+.video-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1C1917;
+  cursor: pointer;
+}
+
+.video-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease, filter 0.3s ease;
+}
+
+.video-stage:hover img {
+  transform: scale(1.03);
+  filter: brightness(0.92);
+}
+
+.video-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-play-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(238, 212, 155, 0.85);
+  background: rgba(51, 42, 77, 0.78);
+  backdrop-filter: blur(4px);
+  color: #FAF7F1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+
+.video-stage:hover .video-play-btn {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(70, 59, 102, 0.92);
+}
+
+.video-play-btn::after {
+  content: "";
+  display: block;
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 10px 0 10px 18px;
+  border-color: transparent transparent transparent #FAF7F1;
+}
+
+/* In-Site Album Detail Grid */
+.back-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.album-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.album-photo-item {
   margin: 0;
   cursor: zoom-in;
 }
 
-.photo-piece .frame {
-  background: var(--surface);
-  padding: 8px;
-  border: 1px solid var(--line);
-  margin-bottom: 14px;
+.album-photo-item .exhibit-frame {
+  margin-bottom: 8px;
 }
 
-.photo-piece img {
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-  display: block;
+.album-photo-item .exhibit-media {
+  aspect-ratio: 4 / 3;
 }
 
-.photo-piece h3 {
-  font-family: var(--font-serif);
-  font-size: 1.12rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  margin: 0 0 6px;
-  color: var(--ink);
-}
-
-.photo-piece p {
-  font-size: 15.5px;
+.album-photo-item figcaption {
+  font-size: 0.9rem;
   color: var(--ink-muted);
-  margin: 0;
+  line-height: 1.6;
+  padding: 2px 4px;
+}
+
+/* In-Site Reading Article View */
+.article-body {
+  padding: 44px 0 72px;
+}
+
+.article-body h2,
+.article-body h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--wisteria-deep);
+  letter-spacing: 0.08em;
+  margin: 34px 0 14px;
+  line-height: 1.5;
+}
+
+.article-body h2 {
+  font-size: 1.38rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gold-line);
+}
+
+.article-body h3.article-point {
+  font-size: 1.15rem;
+  margin: 30px 0 10px;
+  color: var(--wisteria-deep);
+}
+
+.article-body p {
+  font-size: 1.08rem;
+  line-height: 2.02;
+  color: var(--ink-body);
+  margin: 0 0 18px;
+  white-space: pre-line;
+}
+
+.article-body blockquote {
+  font-family: var(--font-serif);
+  font-size: 1.16rem;
+  line-height: 1.9;
+  color: var(--wisteria-deep);
+  border-left: 2px solid var(--gold);
+  padding: 4px 0 4px 20px;
+  margin: 24px 0;
+}
+
+.guide-item {
+  width: 100%;
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 /* Branches Directory */
@@ -1431,38 +1740,71 @@ html[lang="en"] .page-h1 {
   display: none;
 }
 
-/* Lightbox */
+/* Lightbox with Gallery Prev/Next Navigation */
 .lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(24, 21, 18, 0.88);
+  background: rgba(24, 21, 18, 0.92);
   display: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px;
+  padding: 56px 68px 44px;
   z-index: 500;
 }
 .lightbox.open {
   display: flex;
 }
 .lightbox img {
-  max-width: min(92vw, 960px);
-  max-height: 88vh;
+  max-width: min(88vw, 1080px);
+  max-height: 78vh;
   background: #fff;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
 }
-.lightbox-close {
+.lightbox-caption {
+  margin-top: 14px;
+  color: rgba(250, 247, 241, 0.88);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  max-width: 720px;
+}
+.lightbox-close,
+.lightbox-nav {
   position: fixed;
-  top: 22px;
-  right: 26px;
   min-width: 48px;
   min-height: 48px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(28, 25, 23, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(28, 25, 23, 0.82);
   color: #fff;
   font-size: 24px;
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: rgba(70, 59, 102, 0.9);
+  border-color: var(--gold-soft);
+}
+.lightbox-close {
+  top: 18px;
+  right: 22px;
+}
+.lightbox-prev {
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lightbox-next {
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lightbox-nav.hidden {
+  display: none;
 }
 
 /* ---- FOOTER (Quiet Deep Sandalwood) ---- */
@@ -1546,9 +1888,17 @@ html[lang="en"] .page-h1 {
   .split-3,
   .tenets-grid,
   .steps-grid,
-  .photo-triptych,
+  .album-featured,
+  .video-featured,
+  .videos-grid,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .albums-grid,
+  .album-photos-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 18px;
   }
 
   .pillar-col:not(:last-child) {
@@ -1928,6 +2278,31 @@ html[lang="en"] .page-h1 {
     align-items: flex-start;
     gap: 6px;
     padding: 16px 2px;
+  }
+
+  .albums-grid,
+  .album-photos-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .album-featured,
+  .video-featured {
+    gap: 20px;
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+  }
+
+  .lightbox {
+    padding: 56px 14px 44px;
+  }
+
+  .lightbox-prev {
+    left: 10px;
+  }
+
+  .lightbox-next {
+    right: 10px;
   }
 
   .site-footer {
