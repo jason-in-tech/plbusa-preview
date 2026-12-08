@@ -1,0 +1,768 @@
+/* ==========================================================================
+   Pure Land Buddhist Association · California (Round 2 Homepage Concepts)
+   Three independent orange-key-color variants built on top of styles.css:
+     - .v2-a : Deep Warm Solemn Orange + Official Cloud Amitabha Portrait
+     - .v2-b : Soft Airy Luminous Orange + Official Cloud Amitabha Portrait
+     - .v2-c : Balanced Warm Amber-Orange + Serene Pale Lotus Hero (No Statue)
+   First draft (../index.html) remains 100% untouched.
+   ========================================================================== */
+
+/* ---- Discreet Version Comparison Bar ---- */
+.v2-switcher {
+  background: var(--paper-soft);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.v2-switcher-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 7px 0;
+}
+
+.v2-switcher-links {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.v2-switcher-links::-webkit-scrollbar {
+  display: none;
+}
+
+.v2-switcher-label {
+  font-family: var(--font-serif);
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.v2-sw-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 2px 0;
+  border-bottom: 1.5px solid transparent;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.v2-sw-link:hover {
+  color: var(--wisteria);
+}
+
+.v2-sw-link.active {
+  color: var(--wisteria);
+  font-weight: 600;
+  border-bottom-color: var(--wisteria);
+}
+
+.v2-switcher-close {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+.v2-switcher-close:hover {
+  color: var(--ink);
+}
+
+/* ---- Variant A: Deep Warm Solemn Saffron-Orange + Cloud Amitabha ---- */
+body.v2-a {
+  --paper: #FAF5EE;
+  --paper-soft: #F3EADF;
+  --surface: #FFFFFF;
+  --ink: #2C211B;
+  --ink-body: #3E3129;
+  --ink-muted: #6C5D52;
+  --ink-soft: #8C7C6F;
+  --wisteria: #B8521A;
+  --wisteria-deep: #8C3B10;
+  --wisteria-wash: #F9EFE6;
+  --gold: #A97932;
+  --gold-soft: #CDA259;
+  --gold-line: rgba(169, 121, 50, 0.34);
+  --line: #E6DDD0;
+  --line-strong: #D5C8B7;
+}
+
+/* ---- Variant B: Soft Airy Luminous Apricot-Orange + Cloud Amitabha ---- */
+body.v2-b {
+  --paper: #FDFBF7;
+  --paper-soft: #F8F3EB;
+  --surface: #FFFFFF;
+  --ink: #332922;
+  --ink-body: #463A32;
+  --ink-muted: #75685D;
+  --ink-soft: #96897D;
+  --wisteria: #CC6B23;
+  --wisteria-deep: #A95214;
+  --wisteria-wash: #FDF4EA;
+  --gold: #C29146;
+  --gold-soft: #DDB46F;
+  --gold-line: rgba(194, 145, 70, 0.32);
+  --line: #ECE5DA;
+  --line-strong: #DDD3C4;
+}
+
+/* ---- Variant C: Balanced Amber-Orange + Serene Pale Lotus ---- */
+body.v2-c {
+  --paper: #FCF9F4;
+  --paper-soft: #F5EFE6;
+  --surface: #FFFFFF;
+  --ink: #2E251F;
+  --ink-body: #41352D;
+  --ink-muted: #706358;
+  --ink-soft: #928478;
+  --wisteria: #C2601E;
+  --wisteria-deep: #984612;
+  --wisteria-wash: #FBF1E6;
+  --gold: #B5873D;
+  --gold-soft: #D3AA66;
+  --gold-line: rgba(181, 135, 61, 0.32);
+  --line: #E9E1D5;
+  --line-strong: #D9CEBE;
+}
+
+/* ---- Shared Round 2 Typography & Whitespace Refinements ---- */
+body.v2-variant .site-header {
+  background: rgba(253, 250, 245, 0.96);
+}
+
+body.v2-variant .brand-title {
+  color: var(--ink);
+}
+
+body.v2-variant .sec-title {
+  font-size: clamp(1.42rem, 2.2vw, 1.72rem);
+  letter-spacing: 0.12em;
+}
+
+body.v2-variant .page-h1 {
+  font-size: clamp(1.75rem, 2.8vw, 2.2rem);
+}
+
+body.v2-variant .section {
+  padding: 76px 0;
+}
+
+body.v2-variant .section-tight {
+  padding: 46px 0;
+}
+
+body.v2-variant .btn-primary {
+  background: var(--wisteria);
+  border-color: var(--wisteria);
+  color: #FFFFFF;
+}
+
+body.v2-variant .btn-primary:hover {
+  background: var(--wisteria-deep);
+  border-color: var(--wisteria-deep);
+}
+
+body.v2-variant .btn-hairline {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+body.v2-variant .btn-hairline:hover {
+  border-color: var(--wisteria);
+  color: var(--wisteria);
+  background: var(--wisteria-wash);
+}
+
+/* Footer harmonizes cleanly with temple sandalwood brown */
+body.v2-variant .site-footer {
+  background: #2C211B;
+  border-top: 2px solid var(--wisteria);
+}
+
+body.v2-b .site-footer {
+  background: #3A2E26;
+}
+
+body.v2-c .site-footer {
+  background: #312721;
+}
+
+/* ---- Streamlined 3-Button Core Focus Bar (Replaces bulky 3-col cards) ---- */
+.focus-strip {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 36px 0;
+}
+
+.focus-btn-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.focus-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
+}
+
+.focus-btn:hover {
+  border-color: var(--wisteria);
+  background: var(--wisteria-wash);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(140, 59, 16, 0.08);
+}
+
+.focus-btn-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.focus-btn-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.focus-btn:hover .focus-btn-title {
+  color: var(--wisteria-deep);
+}
+
+.focus-btn-sub {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+.focus-btn-arrow {
+  font-size: 1.1rem;
+  color: var(--wisteria);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.focus-btn:hover .focus-btn-arrow {
+  transform: translateX(4px);
+}
+
+/* Streamlined airy home schedule & story */
+body.v2-variant .schedule-grid {
+  gap: 40px;
+}
+
+body.v2-variant .sched-col {
+  border-left-color: var(--wisteria);
+}
+
+body.v2-variant .sched-tag {
+  color: var(--wisteria);
+}
+
+body.v2-variant .ledger-row {
+  padding: 24px 0;
+}
+
+body.v2-variant .sutra-callout {
+  border-left-color: var(--wisteria);
+  font-size: clamp(1.18rem, 1.8vw, 1.42rem);
+}
+
+/* ==========================================================================
+   HERO A — Asymmetric Temple Shrine Split (Deep Solemn Orange + Cloud Buddha)
+   ========================================================================== */
+.hero-v2a {
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 82% at 74% 50%, rgba(235, 224, 198, 0.52) 0%, transparent 70%),
+    linear-gradient(118deg, #FAF5EE 0%, #F4ECE0 58%, #ECE3D3 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 58px 0 64px;
+  overflow: hidden;
+}
+
+.hero-v2a-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-v2a-copy {
+  max-width: 560px;
+}
+
+.hero-v2-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.22em;
+  color: var(--wisteria);
+  margin-bottom: 18px;
+}
+
+.hero-v2-kicker::before {
+  content: "";
+  width: 28px;
+  height: 1.5px;
+  background: var(--wisteria);
+}
+
+.hero-v2-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  margin: 0 0 20px;
+}
+
+html[lang="en"] .hero-v2-title {
+  font-size: clamp(2.1rem, 3.4vw, 2.95rem);
+  letter-spacing: 0.04em;
+  line-height: 1.18;
+}
+
+.hero-v2-lead {
+  font-size: 1.05rem;
+  line-height: 1.95;
+  color: var(--ink-body);
+  margin: 0 0 30px;
+  max-width: 31em;
+}
+
+.hero-v2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.hero-v2-hours {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--gold-line);
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.hero-v2-hours strong {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+/* Sacred Unedited Buddha Scroll Portrait (Version A) */
+.hero-v2a-visual {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.sacred-scroll-frame {
+  position: relative;
+  background: #FCF9F2;
+  padding: 11px;
+  border: 1px solid rgba(169, 121, 50, 0.42);
+  box-shadow:
+    0 20px 50px rgba(68, 44, 24, 0.11),
+    0 2px 8px rgba(68, 44, 24, 0.06);
+  max-width: 400px;
+  width: 100%;
+}
+
+.sacred-scroll-frame::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(184, 82, 26, 0.16);
+  pointer-events: none;
+}
+
+.sacred-scroll-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 540px;
+  object-fit: contain;
+}
+
+.hero-v2a-verse {
+  writing-mode: vertical-rl;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.34em;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.hero-v2a-verse .seal-mark {
+  border-color: var(--wisteria);
+  color: var(--wisteria);
+}
+
+/* ==========================================================================
+   HERO B — Centered Radiant Pavilion (Soft Luminous Orange + Cloud Buddha)
+   ========================================================================== */
+.hero-v2b {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(250, 236, 208, 0.56) 0%, rgba(253, 251, 247, 0.1) 62%),
+    linear-gradient(180deg, #FBF7F0 0%, #FDFBF7 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 44px 0 56px;
+}
+
+.hero-v2b-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.hero-v2b-portrait {
+  position: relative;
+  padding: 10px;
+  background: #FFFFFF;
+  border: 1px solid rgba(204, 107, 35, 0.24);
+  box-shadow: 0 14px 40px rgba(194, 145, 70, 0.13);
+  margin-bottom: 28px;
+}
+
+.hero-v2b-portrait img {
+  display: block;
+  width: auto;
+  height: 360px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.hero-v2b-kicker {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  letter-spacing: 0.26em;
+  color: var(--wisteria);
+  margin-bottom: 10px;
+}
+
+.hero-v2b-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  margin: 0 0 14px;
+  line-height: 1.3;
+}
+
+html[lang="en"] .hero-v2b-title {
+  font-size: clamp(1.95rem, 3vw, 2.65rem);
+  letter-spacing: 0.04em;
+}
+
+.hero-v2b-lead {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--ink-muted);
+  max-width: 38em;
+  margin: 0 0 30px;
+}
+
+/* Integrated Crisp 3-Button Focus Row inside Hero B */
+.hero-v2b-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 26px;
+}
+
+.hero-v2b-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 196px;
+  min-height: 48px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.hero-v2b-btn.primary {
+  background: var(--wisteria);
+  border: 1px solid var(--wisteria);
+  color: #FFFFFF;
+}
+
+.hero-v2b-btn.primary:hover {
+  background: var(--wisteria-deep);
+  border-color: var(--wisteria-deep);
+  transform: translateY(-1px);
+}
+
+.hero-v2b-btn.outline {
+  background: #FFFFFF;
+  border: 1px solid rgba(204, 107, 35, 0.42);
+  color: var(--ink);
+}
+
+.hero-v2b-btn.outline:hover {
+  background: var(--wisteria-wash);
+  border-color: var(--wisteria);
+  color: var(--wisteria-deep);
+  transform: translateY(-1px);
+}
+
+.hero-v2b-hours {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.hero-v2b-hours span,
+.hero-v2-hours span {
+  white-space: nowrap;
+}
+
+.hero-v2b-hours strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   HERO C — Serene Pale Lotus Horizon (No Buddha Statue, Warm Amber-Orange)
+   ========================================================================== */
+.hero-v2c {
+  position: relative;
+  min-height: 550px;
+  display: flex;
+  align-items: center;
+  background-color: #FCF9F4;
+  background-image: url("assets/lotus-hero-v2c.jpg");
+  background-size: cover;
+  background-position: right center;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.hero-v2c > .container {
+  width: 100%;
+}
+
+.hero-v2c::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(252, 249, 244, 0.90) 0%,
+    rgba(252, 249, 244, 0.72) 38%,
+    rgba(252, 249, 244, 0.16) 62%,
+    rgba(252, 249, 244, 0.0) 100%
+  );
+  pointer-events: none;
+}
+
+.hero-v2c-inner {
+  position: relative;
+  z-index: 2;
+  padding: 72px 0 68px;
+  max-width: 540px;
+}
+
+.hero-v2c-verse {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  margin: 0 0 24px;
+}
+
+/* ---- Responsive Rules for Round 2 Concepts ---- */
+@media (max-width: 1024px) {
+  .hero-v2a-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .hero-v2a-copy {
+    max-width: 100%;
+    order: 2;
+  }
+
+  .hero-v2a-visual {
+    order: 1;
+    justify-content: center;
+  }
+
+  .sacred-scroll-frame {
+    max-width: 320px;
+  }
+
+  .hero-v2a-verse {
+    display: none;
+  }
+
+  .focus-btn-group {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 780px) {
+  body.v2-variant .section {
+    padding: 46px 0;
+  }
+
+  .v2-switcher-inner {
+    padding: 6px 0;
+    font-size: 12px;
+  }
+
+  .v2-switcher-label {
+    display: none;
+  }
+
+  .hero-v2a {
+    padding: 28px 0 38px;
+  }
+
+  .sacred-scroll-frame {
+    max-width: 240px;
+    padding: 8px;
+  }
+
+  .hero-v2-title {
+    font-size: clamp(1.85rem, 7.6vw, 2.35rem);
+    margin-bottom: 14px;
+  }
+
+  .hero-v2-lead {
+    font-size: 0.98rem;
+    margin-bottom: 22px;
+  }
+
+  .hero-v2-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .hero-v2-actions .btn {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  .focus-strip {
+    padding: 24px 0;
+  }
+
+  .focus-btn {
+    padding: 15px 18px;
+  }
+
+  /* Hero B Mobile */
+  .hero-v2b {
+    padding: 26px 0 38px;
+  }
+
+  .hero-v2b-portrait {
+    padding: 7px;
+    margin-bottom: 20px;
+  }
+
+  .hero-v2b-portrait img {
+    height: 260px;
+  }
+
+  .hero-v2b-title {
+    font-size: clamp(1.75rem, 7.2vw, 2.2rem);
+  }
+
+  .hero-v2b-buttons {
+    flex-direction: column;
+    gap: 10px;
+    max-width: 320px;
+  }
+
+  .hero-v2b-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Hero C Mobile: Reveal luminous lotus blossoms cleanly at top */
+  .hero-v2c {
+    min-height: 500px;
+    align-items: flex-end;
+    background-position: 88% top;
+    background-size: cover;
+  }
+
+  .hero-v2c::before {
+    background: linear-gradient(
+      180deg,
+      rgba(252, 249, 244, 0.04) 0%,
+      rgba(252, 249, 244, 0.18) 28%,
+      rgba(252, 249, 244, 0.84) 50%,
+      rgba(252, 249, 244, 0.96) 80%,
+      var(--paper) 100%
+    );
+  }
+
+  .hero-v2c-inner {
+    padding: 185px 0 36px;
+    max-width: 100%;
+  }
+}
