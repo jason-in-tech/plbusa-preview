@@ -138,6 +138,44 @@ body.v2-c {
   --line-strong: #D9CEBE;
 }
 
+/* ---- Variant D: Warm Solemn Orange + Seamless Cloud Amitabha (Ref Image 1) ---- */
+body.v2-d {
+  --paper: #FAF3E8;
+  --paper-soft: #F3E8D8;
+  --surface: #FFFDF9;
+  --ink: #3D2618;
+  --ink-body: #4E3727;
+  --ink-muted: #745D4C;
+  --ink-soft: #967F6E;
+  --wisteria: #C85B14;
+  --wisteria-deep: #9F430B;
+  --wisteria-wash: #FCF0E2;
+  --gold: #C2893B;
+  --gold-soft: #DEA95B;
+  --gold-line: rgba(194, 137, 59, 0.38);
+  --line: #EBDDCB;
+  --line-strong: #DCC9B0;
+}
+
+/* ---- Variant E: Serene Light Pure Orange + Seamless Cloud Amitabha (Ref Image 2) ---- */
+body.v2-e {
+  --paper: #FCF8F2;
+  --paper-soft: #F6EFE5;
+  --surface: #FFFFFF;
+  --ink: #432E20;
+  --ink-body: #554133;
+  --ink-muted: #7C6A5B;
+  --ink-soft: #9D8B7C;
+  --wisteria: #BE621E;
+  --wisteria-deep: #9A4A12;
+  --wisteria-wash: #FDF4E9;
+  --gold: #CCA05B;
+  --gold-soft: #E2BE7F;
+  --gold-line: rgba(204, 160, 91, 0.38);
+  --line: #EFE6D9;
+  --line-strong: #E3D4C0;
+}
+
 /* ---- Shared Round 2 Typography & Whitespace Refinements ---- */
 body.v2-variant .site-header {
   background: rgba(253, 250, 245, 0.96);
@@ -198,6 +236,333 @@ body.v2-b .site-footer {
 
 body.v2-c .site-footer {
   background: #312721;
+}
+
+body.v2-d .site-footer {
+  background: #362318;
+}
+
+body.v2-e .site-footer {
+  background: #3E2E24;
+}
+
+/* ==========================================================================
+   HERO D & E — Seamless Cloud Amitabha Sanctuary (Reference Images 1 & 2)
+   Zero frame, zero white border, zero card shadow around the Buddha image.
+   ========================================================================== */
+.hero-v2de {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 0 42px;
+  background-color: var(--paper);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+body.v2-d .hero-v2de {
+  background-image:
+    linear-gradient(180deg, rgba(250, 243, 232, 0.14) 0%, rgba(250, 243, 232, 0.02) 45%, rgba(250, 243, 232, 0.72) 86%, #FAF3E8 100%),
+    url("assets/hero-clouds-v2d.jpg");
+}
+
+body.v2-e .hero-v2de {
+  background-image:
+    linear-gradient(180deg, rgba(252, 248, 242, 0.18) 0%, rgba(252, 248, 242, 0.04) 48%, rgba(252, 248, 242, 0.76) 86%, #FCF8F2 100%),
+    url("assets/hero-clouds-v2e.jpg");
+}
+
+.hero-v2de-main {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: 20px;
+  align-items: center;
+  min-height: 510px;
+}
+
+.v2de-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 12px 24px;
+}
+
+.v2de-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 410px;
+  margin-bottom: 14px;
+}
+
+.v2de-eyebrow span {
+  flex: 1 1 40px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.v2de-eyebrow em {
+  font-style: normal;
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.2vw, 1.95rem);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+html[lang="en"] .v2de-eyebrow em {
+  font-size: clamp(1.05rem, 1.5vw, 1.32rem);
+  letter-spacing: 0.14em;
+}
+
+.v2de-buddha-name {
+  font-family: var(--font-serif);
+  font-size: clamp(2.45rem, 4.3vw, 3.65rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  margin: 0 0 18px;
+  color: #BD5210;
+  text-shadow: 0 2px 18px rgba(255, 248, 236, 0.85);
+}
+
+body.v2-e .v2de-buddha-name {
+  color: #AE5E1E;
+}
+
+html[lang="en"] .v2de-buddha-name {
+  font-size: clamp(2rem, 3.4vw, 2.95rem);
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.v2de-lotus-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 18px;
+}
+
+.v2de-lotus-divider span {
+  flex: 1 1 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
+}
+
+.v2de-lotus-divider svg {
+  width: 34px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--wisteria);
+}
+
+.v2de-tenet {
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 1.35vw, 1.16rem);
+  letter-spacing: 0.14em;
+  line-height: 1.75;
+  color: var(--ink-body);
+  margin: 0;
+}
+
+html[lang="en"] .v2de-tenet {
+  letter-spacing: 0.03em;
+  font-size: 1rem;
+  max-width: 34em;
+}
+
+/* Seamless Floating Official Cloud Amitabha Portrait */
+.v2de-buddha-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: -10px -18px -28px;
+  pointer-events: none;
+}
+
+.v2de-buddha-img {
+  display: block;
+  width: auto;
+  max-width: 108%;
+  height: 550px;
+  object-fit: contain;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* 3 Horizontal Feature Buttons Anchored Under Seamless Clouds */
+.v2de-btn-row {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 12px;
+}
+
+.v2de-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.v2de-action-btn svg.v2de-ico {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.v2de-action-btn .v2de-chev {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 400;
+  opacity: 0.85;
+  margin-left: 2px;
+  transition: transform 0.2s ease;
+}
+
+.v2de-action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.v2de-action-btn:hover .v2de-chev {
+  transform: translateX(3px);
+}
+
+/* Version D: Solid Luminous Warm Orange Buttons (Reference Image 1) */
+body.v2-d .v2de-action-btn {
+  background: linear-gradient(180deg, #E8822B 0%, #CB5911 100%);
+  border: 1px solid #C2530E;
+  color: #FFFFFF;
+  box-shadow:
+    0 8px 20px rgba(186, 78, 12, 0.24),
+    inset 0 1px 0 rgba(255, 240, 218, 0.35);
+}
+
+body.v2-d .v2de-action-btn:hover {
+  background: linear-gradient(180deg, #DC741E 0%, #B84C0A 100%);
+  box-shadow: 0 12px 26px rgba(186, 78, 12, 0.30);
+}
+
+/* Version E: Soft Cream Outline Orange Buttons (Reference Image 2) */
+body.v2-e .v2de-action-btn {
+  background: linear-gradient(180deg, #FFFDF9 0%, #FDF2E2 100%);
+  border: 1.5px solid #E2964B;
+  color: #B45715;
+  box-shadow: 0 6px 16px rgba(196, 125, 58, 0.11);
+}
+
+body.v2-e .v2de-action-btn:hover {
+  background: linear-gradient(180deg, #FFFBF3 0%, #FAE7CE 100%);
+  border-color: #C7681E;
+  color: #96440C;
+  box-shadow: 0 10px 22px rgba(196, 125, 58, 0.18);
+}
+
+/* Welcome Intro Section with Seamless Glowing Right Lotus (Ref Images 1 & 2) */
+.v2de-welcome {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background-color: #FAF5ED;
+  background-image: url("assets/welcome-lotus-v2de.jpg");
+  background-size: cover;
+  background-position: right center;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+}
+
+.v2de-welcome > .container {
+  width: 100%;
+}
+
+.v2de-welcome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(250, 245, 237, 0.94) 0%,
+    rgba(250, 245, 237, 0.84) 44%,
+    rgba(250, 245, 237, 0.14) 68%,
+    rgba(250, 245, 237, 0.0) 100%
+  );
+  pointer-events: none;
+}
+
+body.v2-e .v2de-welcome::before {
+  background: linear-gradient(
+    90deg,
+    rgba(252, 249, 244, 0.95) 0%,
+    rgba(252, 249, 244, 0.86) 44%,
+    rgba(252, 249, 244, 0.22) 70%,
+    rgba(252, 249, 244, 0.06) 100%
+  );
+}
+
+.v2de-welcome-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  padding: 52px 0;
+}
+
+.v2de-welcome-inner h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  margin: 0 0 16px;
+}
+
+.v2de-welcome-inner p {
+  font-size: 1.06rem;
+  line-height: 2;
+  color: var(--ink-body);
+  margin: 0 0 18px;
+}
+
+.v2de-welcome-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  padding-top: 14px;
+  border-top: 1px solid var(--gold-line);
+}
+
+.v2de-welcome-hours strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.v2de-welcome-hours span {
+  white-space: nowrap;
 }
 
 /* ---- Streamlined 3-Button Core Focus Bar (Replaces bulky 3-col cards) ---- */
@@ -657,6 +1022,16 @@ html[lang="en"] .hero-v2b-title {
     grid-template-columns: 1fr;
     gap: 12px;
   }
+
+  .v2de-buddha-img {
+    height: 430px;
+  }
+
+  .v2de-action-btn {
+    padding: 12px 14px;
+    font-size: 1.05rem;
+    gap: 8px;
+  }
 }
 
 @media (max-width: 780px) {
@@ -763,6 +1138,102 @@ html[lang="en"] .hero-v2b-title {
 
   .hero-v2c-inner {
     padding: 185px 0 36px;
+    max-width: 100%;
+  }
+
+  /* Hero D & E Mobile: Seamless Buddha on top, crisp typography & touch-friendly buttons below */
+  .hero-v2de {
+    padding: 14px 0 32px;
+  }
+
+  .hero-v2de-main {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .v2de-buddha-wrap {
+    order: 1;
+    margin: 0 -10px -8px;
+  }
+
+  .v2de-buddha-img {
+    height: 310px;
+    max-width: 100%;
+  }
+
+  .v2de-copy {
+    order: 2;
+    padding: 4px 4px 14px;
+  }
+
+  .v2de-eyebrow {
+    max-width: 280px;
+    margin-bottom: 8px;
+  }
+
+  .v2de-eyebrow em {
+    font-size: 1.2rem;
+  }
+
+  .v2de-buddha-name {
+    font-size: clamp(2rem, 9vw, 2.55rem);
+    margin-bottom: 12px;
+  }
+
+  .v2de-lotus-divider {
+    max-width: 240px;
+    margin-bottom: 12px;
+  }
+
+  .v2de-tenet {
+    font-size: 0.94rem;
+    letter-spacing: 0.08em;
+  }
+
+  .v2de-btn-row {
+    grid-template-columns: 1fr;
+    gap: 11px;
+    margin-top: 10px;
+  }
+
+  .v2de-action-btn {
+    min-height: 52px;
+    padding: 12px 18px;
+    font-size: 1.06rem;
+    border-radius: 10px;
+  }
+
+  .v2de-welcome {
+    background-position: 86% bottom;
+    background-size: 145% auto;
+    background-repeat: no-repeat;
+    min-height: 360px;
+    align-items: flex-start;
+  }
+
+  .v2de-welcome::before {
+    background: linear-gradient(
+      180deg,
+      rgba(250, 245, 237, 0.96) 0%,
+      rgba(250, 245, 237, 0.88) 48%,
+      rgba(250, 245, 237, 0.12) 82%,
+      rgba(250, 245, 237, 0.0) 100%
+    );
+  }
+
+  body.v2-e .v2de-welcome::before {
+    background: linear-gradient(
+      180deg,
+      rgba(252, 249, 244, 0.97) 0%,
+      rgba(252, 249, 244, 0.88) 48%,
+      rgba(252, 249, 244, 0.16) 82%,
+      rgba(252, 249, 244, 0.0) 100%
+    );
+  }
+
+  .v2de-welcome-inner {
+    padding: 30px 0 155px;
     max-width: 100%;
   }
 }
