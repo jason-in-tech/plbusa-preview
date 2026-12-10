@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Pure Land Buddhist Association · California
+   Version E — Full-Site Visual Unification ("清淨淡雅橙")
+   Shared design tokens & component refinements built cleanly for WordPress.
+   ========================================================================== */
+
+body.v2-e {
+  --paper: #FCF8F2;
+  --paper-soft: #F6EFE5;
+  --surface: #FFFFFF;
+  --ink: #432E20;
+  --ink-body: #554133;
+  --ink-muted: #7A6758;
+  --ink-soft: #9B897A;
+  --wisteria: #BE621E;
+  --wisteria-deep: #9A4A12;
+  --wisteria-wash: #FDF4E9;
+  --gold: #C49449;
+  --gold-soft: #DFB979;
+  --gold-line: rgba(196, 148, 73, 0.36);
+  --line: #EFE6D9;
+  --line-strong: #E2D4C0;
+}
+
+/* ---- 1. Header & Borderless Transparent Emblem (All 8 Pages) ---- */
+body.v2-e .site-header {
+  background: rgba(253, 250, 245, 0.96);
+  border-bottom: 1px solid var(--line);
+}
+
+body.v2-e .site-header::before {
+  height: 2px;
+  background: linear-gradient(90deg, #E5B670 0%, #CE7529 48%, #E6C78E 100%);
+}
+
+body.v2-e .brand-logo {
+  width: 46px;
+  height: auto;
+  max-height: 46px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  object-fit: contain;
+}
+
+body.v2-e .site-nav {
+  border-top: 1px solid rgba(239, 230, 217, 0.85);
+}
+
+body.v2-e .nav-link.active {
+  color: var(--wisteria);
+}
+
+body.v2-e .nav-link::after {
+  background: var(--wisteria);
+}
+
+/* ---- 2. Unified Full-Site Typography, Buttons & Inner Page Components ---- */
+body.v2-e .page-header {
+  background: linear-gradient(180deg, #FDF9F3 0%, var(--paper) 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 46px 0 38px;
+}
+
+body.v2-e .page-h1 {
+  font-size: clamp(1.68rem, 2.6vw, 2.12rem);
+  color: var(--ink);
+  letter-spacing: 0.12em;
+}
+
+body.v2-e .page-lead {
+  color: var(--ink-muted);
+}
+
+body.v2-e .sec-kicker {
+  color: var(--gold);
+}
+
+body.v2-e .sec-title {
+  font-size: clamp(1.4rem, 2.1vw, 1.68rem);
+  color: var(--ink);
+}
+
+body.v2-e .btn {
+  border-radius: 8px;
+}
+
+body.v2-e .btn-primary {
+  background: linear-gradient(180deg, #D97A2E 0%, #BC5F1A 100%);
+  border-color: #B85B16;
+  color: #FFFFFF;
+}
+
+body.v2-e .btn-primary:hover {
+  background: linear-gradient(180deg, #CA6E24 0%, #A24E12 100%);
+  border-color: #9A4A12;
+}
+
+body.v2-e .btn-hairline {
+  background: #FFFDF9;
+  border-color: #E2B886;
+  color: var(--ink);
+}
+
+body.v2-e .btn-hairline:hover {
+  background: var(--wisteria-wash);
+  border-color: var(--wisteria);
+  color: var(--wisteria-deep);
+}
+
+body.v2-e .btn-gold {
+  background: linear-gradient(180deg, #D09D4F 0%, #B78439 100%);
+  border-color: #B07E34;
+  color: #FFFFFF;
+}
+
+body.v2-e .btn-gold:hover {
+  background: linear-gradient(180deg, #BE8B3E 0%, #9E6E28 100%);
+  border-color: #966724;
+}
+
+/* Care & Chanting Banner: Serene Light Apricot-Ivory instead of dark slab */
+body.v2-e .care-banner {
+  background: linear-gradient(135deg, #FDF6EC 0%, #F8E9D4 100%);
+  color: var(--ink);
+  border: 1px solid #E7C395;
+  border-left: 4px solid var(--wisteria);
+  border-radius: 6px;
+  padding: 32px 38px;
+}
+
+body.v2-e .care-banner h2 {
+  color: var(--ink);
+}
+
+body.v2-e .care-banner p {
+  color: var(--ink-body);
+}
+
+body.v2-e .care-banner .btn-gold {
+  background: linear-gradient(180deg, #D97A2E 0%, #BC5F1A 100%);
+  border-color: #B85B16;
+  color: #FFFFFF;
+}
+
+/* Eliminate all remaining dark/purple accents across inner pages */
+body.v2-e .video-play-btn {
+  border: 1.5px solid rgba(255, 240, 214, 0.9);
+  background: rgba(190, 98, 30, 0.84);
+}
+
+body.v2-e .video-stage:hover .video-play-btn {
+  background: rgba(154, 74, 18, 0.94);
+}
+
+body.v2-e .lightbox-prev:hover,
+body.v2-e .lightbox-next:hover {
+  background: rgba(190, 98, 30, 0.92);
+}
+
+body.v2-e .exhibit-frame,
+body.v2-e .poster-aside,
+body.v2-e .gallery-mat {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+body.v2-e .exhibit-count {
+  background: rgba(67, 46, 32, 0.74);
+  border-left-color: var(--gold-soft);
+}
+
+body.v2-e .date-item {
+  background: #FFFDF9;
+  border-color: var(--gold-line);
+  border-radius: 4px;
+}
+
+body.v2-e .tab-btn.active {
+  color: var(--wisteria);
+  border-bottom-color: var(--wisteria);
+}
+
+body.v2-e .form-notice {
+  border-left-color: var(--wisteria);
+  background: var(--wisteria-wash);
+  color: var(--wisteria-deep);
+}
+
+body.v2-e .article-body h2,
+body.v2-e .article-body h3,
+body.v2-e .article-body h3.article-point,
+body.v2-e .article-body blockquote {
+  color: var(--wisteria-deep);
+}
+
+/* ---- 3. Light, Compact, Serene Footer + 2-Palette Live Preview Toggle ---- */
+body.v2-e .site-footer {
+  background: linear-gradient(180deg, #FBF7EE 0%, #F3E9D6 100%);
+  color: var(--ink-body);
+  border-top: 2px solid #D9B36C;
+  padding: 36px 0 22px;
+}
+
+body.v2-e .site-footer.footer-orange {
+  background: linear-gradient(180deg, #FDF0E0 0%, #F9DFC2 100%);
+  border-top: 2px solid #E28232;
+}
+
+body.v2-e .footer-grid {
+  grid-template-columns: 1.15fr 1.15fr 0.9fr;
+  gap: 28px 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(196, 148, 73, 0.28);
+}
+
+body.v2-e .site-footer.footer-orange .footer-grid {
+  border-bottom-color: rgba(212, 121, 43, 0.25);
+}
+
+body.v2-e .footer-brand {
+  color: var(--ink);
+  font-size: 1.16rem;
+  margin-bottom: 8px;
+}
+
+body.v2-e .footer-heading {
+  color: #9A6F2E;
+  font-size: 0.88rem;
+  letter-spacing: 0.16em;
+  margin-bottom: 10px;
+}
+
+body.v2-e .site-footer.footer-orange .footer-heading {
+  color: #B45514;
+}
+
+body.v2-e .site-footer p,
+body.v2-e .site-footer li {
+  color: var(--ink-body);
+  font-size: 0.94rem;
+  line-height: 1.78;
+  margin: 0 0 6px;
+}
+
+body.v2-e .site-footer .footer-hours span {
+  white-space: nowrap;
+}
+
+body.v2-e .site-footer a {
+  color: #A64E14;
+  border-bottom: 1px solid rgba(166, 78, 20, 0.32);
+}
+
+body.v2-e .site-footer a:hover {
+  color: #7E380B;
+  border-bottom-color: #7E380B;
+}
+
+body.v2-e .footer-bottom {
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+/* Subtle Footer Palette Preview Toggle (Gold vs Bright Soft Orange) */
+.footer-tone-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(196, 148, 73, 0.34);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.footer-tone-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.footer-tone-btn.active {
+  background: var(--wisteria);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* ---- 4. Real-iPhone (375px–430px) Header Single-Row Lock & Mobile Polish ---- */
+@media (max-width: 780px) {
+  body.v2-e .header-top {
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 9px 0 6px;
+    gap: 6px 8px;
+  }
+
+  body.v2-e .brand {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  body.v2-e .brand-logo {
+    width: 36px;
+    max-height: 36px;
+    flex-shrink: 0;
+  }
+
+  body.v2-e .brand-text {
+    min-width: 0;
+  }
+
+  body.v2-e .brand-title {
+    font-size: 16px;
+    letter-spacing: 0.06em;
+  }
+
+  body.v2-e .brand-sub {
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+
+  body.v2-e .menu-toggle {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 5px 10px;
+    min-height: 34px;
+    font-size: 13.5px;
+  }
+
+  body.v2-e .page-header {
+    padding: 28px 0 24px;
+  }
+
+  body.v2-e .care-banner {
+    padding: 22px 18px;
+  }
+
+  body.v2-e .site-footer {
+    padding: 26px 0 18px;
+  }
+
+  body.v2-e .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-bottom: 18px;
+  }
+
+  body.v2-e .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 14px;
+  }
+}
