@@ -197,7 +197,7 @@ body.v2-e .article-body blockquote {
   color: var(--wisteria-deep);
 }
 
-/* ---- 3. Light, Compact, Serene Footer + 2-Palette Live Preview Toggle ---- */
+/* ---- 3. Light, Compact, Serene Footer (Finalized Soft Warm Gold) ---- */
 body.v2-e .site-footer {
   background: linear-gradient(180deg, #FBF7EE 0%, #F3E9D6 100%);
   color: var(--ink-body);
@@ -205,20 +205,11 @@ body.v2-e .site-footer {
   padding: 36px 0 22px;
 }
 
-body.v2-e .site-footer.footer-orange {
-  background: linear-gradient(180deg, #FDF0E0 0%, #F9DFC2 100%);
-  border-top: 2px solid #E28232;
-}
-
 body.v2-e .footer-grid {
   grid-template-columns: 1.15fr 1.15fr 0.9fr;
   gap: 28px 36px;
   padding-bottom: 24px;
   border-bottom: 1px solid rgba(196, 148, 73, 0.28);
-}
-
-body.v2-e .site-footer.footer-orange .footer-grid {
-  border-bottom-color: rgba(212, 121, 43, 0.25);
 }
 
 body.v2-e .footer-brand {
@@ -232,10 +223,6 @@ body.v2-e .footer-heading {
   font-size: 0.88rem;
   letter-spacing: 0.16em;
   margin-bottom: 10px;
-}
-
-body.v2-e .site-footer.footer-orange .footer-heading {
-  color: #B45514;
 }
 
 body.v2-e .site-footer p,
@@ -269,37 +256,6 @@ body.v2-e .footer-bottom {
   gap: 10px 18px;
   font-size: 0.86rem;
   color: var(--ink-muted);
-}
-
-/* Subtle Footer Palette Preview Toggle (Gold vs Bright Soft Orange) */
-.footer-tone-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(196, 148, 73, 0.34);
-  border-radius: 999px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.footer-tone-btn {
-  border: none;
-  background: transparent;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 12px;
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.footer-tone-btn.active {
-  background: var(--wisteria);
-  color: #FFFFFF;
-  font-weight: 500;
 }
 
 /* ---- 4. Real-iPhone (375px–430px) Header Single-Row Lock & Mobile Polish ---- */

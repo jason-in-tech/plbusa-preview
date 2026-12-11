@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>方案 E（清淨淡雅橙・彩雲融合）· 淨土宗加州念佛會</title>
+  <title>淨土宗加州念佛會 · Pure Land Buddhist Association (California)</title>
   <meta property="og:title" content="美國淨土宗加州念佛會 · Pure Land Buddhist Association" />
   <meta property="og:description" content="消災祈福・拜佛念佛・學佛修心｜新版官網設計預覽（繁體／简体／English）" />
   <meta property="og:image" content="https://jason-in-tech.github.io/plbusa-preview/assets/amitabha-cloud-official.jpg" />
@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=20261205e" />
-  <link rel="stylesheet" href="../v2-base.css?v=20261209c" />
-  <link rel="stylesheet" href="theme-e.css?v=20261209c" />
+  <link rel="stylesheet" href="../v2-base.css?v=20261210a" />
+  <link rel="stylesheet" href="theme-e.css?v=20261210a" />
 </head>
 <body class="v2-variant v2-e">
   <a href="#main-content" class="skip-link" data-tc="跳至主要內容" data-en="Skip to main content">跳至主要內容</a>
@@ -842,12 +842,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© Pure Land Buddhist Association · plbusa.org</span>
-        <div class="footer-tone-bar" role="group" aria-label="Footer palette preview">
-          <span data-tc="頁腳配色預覽：" data-en="Footer tone:">頁腳配色預覽：</span>
-          <button type="button" class="footer-tone-btn active" data-footer-tone="gold" data-tc="柔和暖金（推薦）" data-en="Soft Gold">柔和暖金（推薦）</button>
-          <button type="button" class="footer-tone-btn" data-footer-tone="orange" data-tc="柔和亮橙" data-en="Soft Orange">柔和亮橙</button>
-        </div>
+        <span>© <span class="js-copyright-year">2026</span> Pure Land Buddhist Association · plbusa.org</span>
         <span data-tc="南無阿彌陀佛 · Namo Amitabha Buddha" data-en="Namo Amitabha Buddha · 南無阿彌陀佛">南無阿彌陀佛 · Namo Amitabha Buddha</span>
       </div>
     </div>
@@ -1735,16 +1730,8 @@
     })();
 
       (function () {
-        const footer = document.querySelector('.site-footer');
-        const btns = document.querySelectorAll('.footer-tone-btn');
-        if (!footer || !btns.length) return;
-        function setTone(tone) {
-          footer.classList.toggle('footer-orange', tone === 'orange');
-          btns.forEach(b => b.classList.toggle('active', b.getAttribute('data-footer-tone') === tone));
-        }
-        btns.forEach(b => b.addEventListener('click', () => setTone(b.getAttribute('data-footer-tone'))));
-        const initFooter = new URLSearchParams(window.location.search).get('footer');
-        if (initFooter === 'orange') setTone('orange');
+        const y = String(new Date().getFullYear());
+        document.querySelectorAll('.js-copyright-year').forEach(el => { el.textContent = y; });
       })();
   </script>
 </body>
