@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../styles.css?v=20261205e" />
   <link rel="stylesheet" href="../v2-base.css?v=20261210a" />
   <link rel="stylesheet" href="../v2-e/theme-e.css?v=20261210a" />
-  <link rel="stylesheet" href="r5.css?v=20261212a" />
+  <link rel="stylesheet" href="r5.css?v=20261212b" />
 </head>
 <body class="v2-variant v2-e v2-e-r5">
   <a href="#main-content" class="skip-link" data-tc="跳至主要內容" data-en="Skip to main content">跳至主要內容</a>
@@ -84,21 +84,43 @@
     <div id="view-home" class="page-view active">
       <!-- Version D / E Hero: Seamless Cloud Amitabha Sanctuary (Reference Images 1 & 2) -->
       <section class="hero-v2de">
+        <div class="r5-hero-sky" aria-hidden="true"></div>
         <div class="r5-cloud-mist" aria-hidden="true"></div>
-        <svg class="r5-lotus-ornament r5-lotus-left" viewBox="0 0 120 76" fill="none" aria-hidden="true">
-          <path d="M60 8C53 24 51 42 60 64C69 42 67 24 60 8Z" fill="currentColor" opacity="0.52"/>
-          <path d="M40 19C38 36 45 53 58 65C52 48 48 31 40 19Z" fill="currentColor" opacity="0.44"/>
-          <path d="M80 19C72 31 68 48 62 65C75 53 82 36 80 19Z" fill="currentColor" opacity="0.44"/>
-          <path class="petal-outer-l" d="M21 34C27 50 40 61 57 66C44 55 33 44 21 34Z" fill="currentColor" opacity="0.34"/>
-          <path class="petal-outer-r" d="M99 34C87 44 76 55 63 66C80 61 93 50 99 34Z" fill="currentColor" opacity="0.34"/>
-        </svg>
-        <svg class="r5-lotus-ornament r5-lotus-right" viewBox="0 0 120 76" fill="none" aria-hidden="true">
-          <path d="M60 12C54 26 52 42 60 62C68 42 66 26 60 12Z" fill="currentColor" opacity="0.48"/>
-          <path d="M42 22C40 37 46 52 58 63C53 48 49 33 42 22Z" fill="currentColor" opacity="0.38"/>
-          <path d="M78 22C71 33 67 48 62 63C74 52 80 37 78 22Z" fill="currentColor" opacity="0.38"/>
-          <path class="petal-outer-l" d="M25 36C31 50 42 60 57 64C45 55 35 45 25 36Z" fill="currentColor" opacity="0.28"/>
-          <path class="petal-outer-r" d="M95 36C85 45 75 55 63 64C78 60 89 50 95 36Z" fill="currentColor" opacity="0.28"/>
-        </svg>
+        <svg class="r5-lotus-bloom r5-lotus-corner" viewBox="0 0 200 130" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="lp3_p1" x1="100" y1="16" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6B8C3"/>
+      <stop offset="48%" stop-color="#FCE3DC"/>
+      <stop offset="100%" stop-color="#FFF7E4"/>
+    </linearGradient>
+    <linearGradient id="lp3_p2" x1="100" y1="26" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2A5B4"/>
+      <stop offset="55%" stop-color="#FAD9D2"/>
+      <stop offset="100%" stop-color="#FDF2DA"/>
+    </linearGradient>
+    <radialGradient id="lp3_glow" cx="50%" cy="62%" r="50%">
+      <stop offset="0%" stop-color="#F9D582" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F5C068" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F5C068" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Far outer petals -->
+  <path class="lotus-p p-outer-l2" d="M100 104 C72 104 34 96 14 70 C38 66 72 78 100 104 Z" fill="url(#lp3_p2)" stroke="#E39AA8" stroke-opacity="0.45" stroke-width="1"/>
+  <path class="lotus-p p-outer-r2" d="M100 104 C128 104 166 96 186 70 C162 66 128 78 100 104 Z" fill="url(#lp3_p2)" stroke="#E39AA8" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Outer petals -->
+  <path class="lotus-p p-outer-l1" d="M100 104 C68 96 42 74 30 46 C58 50 82 72 100 104 Z" fill="url(#lp3_p1)" stroke="#E4A3AE" stroke-opacity="0.45" stroke-width="1"/>
+  <path class="lotus-p p-outer-r1" d="M100 104 C132 96 158 74 170 46 C142 50 118 72 100 104 Z" fill="url(#lp3_p1)" stroke="#E4A3AE" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Mid petals -->
+  <path class="lotus-p p-mid-l" d="M100 104 C74 88 58 58 58 28 C78 44 92 70 100 104 Z" fill="url(#lp3_p1)" stroke="#E6ABB5" stroke-opacity="0.5" stroke-width="1"/>
+  <path class="lotus-p p-mid-r" d="M100 104 C126 88 142 58 142 28 C122 44 108 70 100 104 Z" fill="url(#lp3_p1)" stroke="#E6ABB5" stroke-opacity="0.5" stroke-width="1"/>
+  <!-- Inner petals -->
+  <path class="lotus-p p-inner-l" d="M100 104 C82 82 76 52 82 22 C94 44 98 72 100 104 Z" fill="url(#lp3_p1)" stroke="#E8B2BC" stroke-opacity="0.55" stroke-width="1"/>
+  <path class="lotus-p p-inner-r" d="M100 104 C118 82 124 52 118 22 C106 44 102 72 100 104 Z" fill="url(#lp3_p1)" stroke="#E8B2BC" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Center upright lotus petal -->
+  <path d="M100 104 C88 78 88 44 100 16 C112 44 112 78 100 104 Z" fill="url(#lp3_p1)" stroke="#E4A4B0" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Warm golden lotus heart glow -->
+  <ellipse class="lotus-core" cx="100" cy="92" rx="28" ry="16" fill="url(#lp3_glow)"/>
+</svg>
         <div class="container">
           <div class="hero-v2de-main">
             <div class="v2de-copy">
@@ -128,6 +150,76 @@
 
             <div class="v2de-buddha-wrap">
               <img src="../assets/amitabha-seamless.webp" alt="淨土宗本門彩雲阿彌陀佛聖像" class="v2de-buddha-img" />
+              <svg class="r5-lotus-bloom r5-lotus-primary" viewBox="0 0 200 130" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="lp1_p1" x1="100" y1="16" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6B8C3"/>
+      <stop offset="48%" stop-color="#FCE3DC"/>
+      <stop offset="100%" stop-color="#FFF7E4"/>
+    </linearGradient>
+    <linearGradient id="lp1_p2" x1="100" y1="26" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2A5B4"/>
+      <stop offset="55%" stop-color="#FAD9D2"/>
+      <stop offset="100%" stop-color="#FDF2DA"/>
+    </linearGradient>
+    <radialGradient id="lp1_glow" cx="50%" cy="62%" r="50%">
+      <stop offset="0%" stop-color="#F9D582" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F5C068" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F5C068" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Far outer petals -->
+  <path class="lotus-p p-outer-l2" d="M100 104 C72 104 34 96 14 70 C38 66 72 78 100 104 Z" fill="url(#lp1_p2)" stroke="#E39AA8" stroke-opacity="0.45" stroke-width="1"/>
+  <path class="lotus-p p-outer-r2" d="M100 104 C128 104 166 96 186 70 C162 66 128 78 100 104 Z" fill="url(#lp1_p2)" stroke="#E39AA8" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Outer petals -->
+  <path class="lotus-p p-outer-l1" d="M100 104 C68 96 42 74 30 46 C58 50 82 72 100 104 Z" fill="url(#lp1_p1)" stroke="#E4A3AE" stroke-opacity="0.45" stroke-width="1"/>
+  <path class="lotus-p p-outer-r1" d="M100 104 C132 96 158 74 170 46 C142 50 118 72 100 104 Z" fill="url(#lp1_p1)" stroke="#E4A3AE" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Mid petals -->
+  <path class="lotus-p p-mid-l" d="M100 104 C74 88 58 58 58 28 C78 44 92 70 100 104 Z" fill="url(#lp1_p1)" stroke="#E6ABB5" stroke-opacity="0.5" stroke-width="1"/>
+  <path class="lotus-p p-mid-r" d="M100 104 C126 88 142 58 142 28 C122 44 108 70 100 104 Z" fill="url(#lp1_p1)" stroke="#E6ABB5" stroke-opacity="0.5" stroke-width="1"/>
+  <!-- Inner petals -->
+  <path class="lotus-p p-inner-l" d="M100 104 C82 82 76 52 82 22 C94 44 98 72 100 104 Z" fill="url(#lp1_p1)" stroke="#E8B2BC" stroke-opacity="0.55" stroke-width="1"/>
+  <path class="lotus-p p-inner-r" d="M100 104 C118 82 124 52 118 22 C106 44 102 72 100 104 Z" fill="url(#lp1_p1)" stroke="#E8B2BC" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Center upright lotus petal -->
+  <path d="M100 104 C88 78 88 44 100 16 C112 44 112 78 100 104 Z" fill="url(#lp1_p1)" stroke="#E4A4B0" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Warm golden lotus heart glow -->
+  <ellipse class="lotus-core" cx="100" cy="92" rx="28" ry="16" fill="url(#lp1_glow)"/>
+</svg>
+              <svg class="r5-lotus-bloom r5-lotus-secondary" viewBox="0 0 200 130" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="lp2_p1" x1="100" y1="16" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6B8C3"/>
+      <stop offset="48%" stop-color="#FCE3DC"/>
+      <stop offset="100%" stop-color="#FFF7E4"/>
+    </linearGradient>
+    <linearGradient id="lp2_p2" x1="100" y1="26" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2A5B4"/>
+      <stop offset="55%" stop-color="#FAD9D2"/>
+      <stop offset="100%" stop-color="#FDF2DA"/>
+    </linearGradient>
+    <radialGradient id="lp2_glow" cx="50%" cy="62%" r="50%">
+      <stop offset="0%" stop-color="#F9D582" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F5C068" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F5C068" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Far outer petals -->
+  <path class="lotus-p p-outer-l2" d="M100 104 C72 104 34 96 14 70 C38 66 72 78 100 104 Z" fill="url(#lp2_p2)" stroke="#E39AA8" stroke-opacity="0.45" stroke-width="1"/>
+  <path class="lotus-p p-outer-r2" d="M100 104 C128 104 166 96 186 70 C162 66 128 78 100 104 Z" fill="url(#lp2_p2)" stroke="#E39AA8" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Outer petals -->
+  <path class="lotus-p p-outer-l1" d="M100 104 C68 96 42 74 30 46 C58 50 82 72 100 104 Z" fill="url(#lp2_p1)" stroke="#E4A3AE" stroke-opacity="0.45" stroke-width="1"/>
+  <path class="lotus-p p-outer-r1" d="M100 104 C132 96 158 74 170 46 C142 50 118 72 100 104 Z" fill="url(#lp2_p1)" stroke="#E4A3AE" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Mid petals -->
+  <path class="lotus-p p-mid-l" d="M100 104 C74 88 58 58 58 28 C78 44 92 70 100 104 Z" fill="url(#lp2_p1)" stroke="#E6ABB5" stroke-opacity="0.5" stroke-width="1"/>
+  <path class="lotus-p p-mid-r" d="M100 104 C126 88 142 58 142 28 C122 44 108 70 100 104 Z" fill="url(#lp2_p1)" stroke="#E6ABB5" stroke-opacity="0.5" stroke-width="1"/>
+  <!-- Inner petals -->
+  <path class="lotus-p p-inner-l" d="M100 104 C82 82 76 52 82 22 C94 44 98 72 100 104 Z" fill="url(#lp2_p1)" stroke="#E8B2BC" stroke-opacity="0.55" stroke-width="1"/>
+  <path class="lotus-p p-inner-r" d="M100 104 C118 82 124 52 118 22 C106 44 102 72 100 104 Z" fill="url(#lp2_p1)" stroke="#E8B2BC" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Center upright lotus petal -->
+  <path d="M100 104 C88 78 88 44 100 16 C112 44 112 78 100 104 Z" fill="url(#lp2_p1)" stroke="#E4A4B0" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Warm golden lotus heart glow -->
+  <ellipse class="lotus-core" cx="100" cy="92" rx="28" ry="16" fill="url(#lp2_glow)"/>
+</svg>
             </div>
           </div>
 

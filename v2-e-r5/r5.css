@@ -4,97 +4,68 @@
    header, finalized Soft Warm Gold footer, or inner pages.
    ========================================================================== */
 
-/* ---- 01. Hero Section: Seamless Full-Width Cloud Extension + Gentle One-Shot Animation ---- */
+/* ---- 01. Hero Section: Seamless Full-Width Cloud Extension + Graceful One-Shot Bloom ---- */
 body.v2-e.v2-e-r5 .hero-v2de {
   position: relative;
   overflow: hidden;
   background-color: #FCF8F1;
-  background-image:
-    linear-gradient(180deg, rgba(252, 248, 241, 0.72) 0%, rgba(252, 248, 241, 0.08) 18%, rgba(252, 248, 241, 0.06) 76%, rgba(252, 248, 241, 0.96) 100%),
-    linear-gradient(90deg, rgba(252, 248, 241, 0.86) 0%, rgba(252, 248, 241, 0.50) 36%, rgba(252, 248, 241, 0.04) 66%, rgba(252, 248, 241, 0.14) 100%),
-    url('../assets/hero-clouds-v2e-r5.jpg');
-  background-position: center center;
-  background-size: cover;
+  background-image: none;
   border-bottom: 1px solid #EFE4D4;
 }
 
-/* Soft ambient cloud veil that gently emerges once and rests still */
+/* Full-width seamless cloud sky layer (emerges gently from luminous ivory once, then rests still) */
+.r5-hero-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(180deg, rgba(252, 248, 241, 0.70) 0%, rgba(252, 248, 241, 0.06) 18%, rgba(252, 248, 241, 0.05) 76%, rgba(252, 248, 241, 0.96) 100%),
+    linear-gradient(90deg, rgba(252, 248, 241, 0.84) 0%, rgba(252, 248, 241, 0.46) 36%, rgba(252, 248, 241, 0.03) 66%, rgba(252, 248, 241, 0.12) 100%),
+    url('../assets/hero-clouds-v2e-r5.jpg');
+  background-position: center center;
+  background-size: cover;
+  opacity: 0.14;
+  transform: scale(1.075) translate3d(-22px, 10px, 0);
+  animation: r5SkyReveal 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes r5SkyReveal {
+  0% {
+    opacity: 0.14;
+    transform: scale(1.075) translate3d(-22px, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+/* Soft luminous cloud veil drifting gently behind the Buddha pedestal once, then resting */
 .r5-cloud-mist {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
   background:
-    radial-gradient(ellipse 48% 58% at 72% 48%, rgba(255, 232, 198, 0.34) 0%, rgba(255, 241, 222, 0.14) 48%, rgba(252, 248, 241, 0) 76%),
-    radial-gradient(ellipse 56% 42% at 64% 86%, rgba(252, 248, 241, 0.82) 0%, rgba(252, 248, 241, 0) 72%);
-  animation: r5CloudReveal 2.2s ease-out both;
+    radial-gradient(ellipse 46% 56% at 72% 48%, rgba(255, 229, 186, 0.44) 0%, rgba(255, 241, 219, 0.18) 48%, rgba(252, 248, 241, 0) 76%),
+    radial-gradient(ellipse 58% 42% at 64% 86%, rgba(252, 248, 241, 0.80) 0%, rgba(252, 248, 241, 0) 72%);
+  opacity: 0;
+  transform: translate3d(30px, 12px, 0) scale(0.95);
+  animation: r5MistDrift 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  will-change: opacity, transform;
 }
 
-@keyframes r5CloudReveal {
+@keyframes r5MistDrift {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(1.02);
+    transform: translate3d(28px, 10px, 0) scale(0.96);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
-}
-
-/* Soft translucent lotus bloom ornaments tucked gracefully into background rims */
-.r5-lotus-ornament {
-  position: absolute;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  transform-origin: center bottom;
-}
-
-.r5-lotus-left {
-  left: max(12px, 3vw);
-  bottom: 14px;
-  width: clamp(110px, 12vw, 175px);
-  color: #E7B27B;
-  animation: r5LotusBloom 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
-}
-
-.r5-lotus-right {
-  right: max(8px, 2vw);
-  bottom: 84px;
-  width: clamp(92px, 9.5vw, 146px);
-  color: #E4A66D;
-  animation: r5LotusBloom 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
-}
-
-.r5-lotus-ornament .petal-outer-l {
-  transform-origin: 60px 66px;
-  animation: r5PetalOpenL 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
-}
-
-.r5-lotus-ornament .petal-outer-r {
-  transform-origin: 60px 66px;
-  animation: r5PetalOpenR 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
-}
-
-@keyframes r5LotusBloom {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.86);
-  }
-  100% {
-    opacity: 0.34;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes r5PetalOpenL {
-  0% { transform: rotate(12deg); }
-  100% { transform: rotate(0deg); }
-}
-
-@keyframes r5PetalOpenR {
-  0% { transform: rotate(-12deg); }
-  100% { transform: rotate(0deg); }
 }
 
 body.v2-e.v2-e-r5 .hero-v2de .container {
@@ -102,7 +73,7 @@ body.v2-e.v2-e-r5 .hero-v2de .container {
   z-index: 2;
 }
 
-/* Extra-silky perimeter feather on Buddha cloud pedestal without altering the sacred figure */
+/* Extra-silky perimeter feather on Buddha cloud pedestal without moving or altering the Buddha figure */
 body.v2-e.v2-e-r5 .v2de-buddha-wrap {
   position: relative;
 }
@@ -112,7 +83,7 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   position: absolute;
   inset: -6% -12% -4% -12%;
   border-radius: 50%;
-  background: radial-gradient(ellipse 62% 58% at 52% 46%, rgba(255, 236, 206, 0.46) 0%, rgba(254, 243, 226, 0.16) 54%, rgba(252, 248, 241, 0) 78%);
+  background: radial-gradient(ellipse 62% 58% at 52% 46%, rgba(255, 236, 206, 0.48) 0%, rgba(254, 243, 226, 0.18) 54%, rgba(252, 248, 241, 0) 78%);
   pointer-events: none;
   z-index: 0;
 }
@@ -124,20 +95,126 @@ body.v2-e.v2-e-r5 .v2de-buddha-img {
   mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
 }
 
+/* Multi-layered luminous pink-ivory-gold Lotuses gracefully unfolding around the Buddha's clouds */
+.r5-lotus-bloom {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: center 84%;
+  filter: drop-shadow(0 6px 14px rgba(206, 134, 72, 0.16));
+  opacity: 0;
+  transform: translateY(14px) scale(0.64);
+  will-change: opacity, transform;
+}
+
+/* Primary lotus flanking lower-left cloud rim of Buddha (clear focal charm, zero text/Buddha overlap) */
+.r5-lotus-primary {
+  left: -58px;
+  bottom: 18px;
+  width: clamp(128px, 12.5vw, 174px);
+  z-index: 2;
+}
+
+/* Secondary lotus gracing the right cloud rim */
+.r5-lotus-secondary {
+  right: -36px;
+  bottom: 42px;
+  width: clamp(96px, 9.2vw, 132px);
+  z-index: 2;
+}
+
+/* Soft foreground-edge corner lotus accent on far lower-left */
+.r5-lotus-corner {
+  left: max(12px, 2.5vw);
+  bottom: 10px;
+  width: clamp(92px, 8.6vw, 126px);
+  z-index: 1;
+}
+
+.r5-lotus-bloom .lotus-p {
+  transform-origin: 100px 104px;
+  will-change: transform, opacity;
+}
+
+/* Initial closed bud state */
+.r5-lotus-bloom .p-outer-l2 { transform: rotate(52deg) scale(0.84); opacity: 0.4; }
+.r5-lotus-bloom .p-outer-r2 { transform: rotate(-52deg) scale(0.84); opacity: 0.4; }
+.r5-lotus-bloom .p-outer-l1 { transform: rotate(38deg) scale(0.88); opacity: 0.55; }
+.r5-lotus-bloom .p-outer-r1 { transform: rotate(-38deg) scale(0.88); opacity: 0.55; }
+.r5-lotus-bloom .p-mid-l    { transform: rotate(24deg) scale(0.92); opacity: 0.7; }
+.r5-lotus-bloom .p-mid-r    { transform: rotate(-24deg) scale(0.92); opacity: 0.7; }
+.r5-lotus-bloom .p-inner-l  { transform: rotate(13deg) scale(0.95); }
+.r5-lotus-bloom .p-inner-r  { transform: rotate(-13deg) scale(0.95); }
+.r5-lotus-bloom .lotus-core { transform-origin: 100px 92px; transform: scale(0.35); opacity: 0; }
+
+/* One-shot smooth bloom sequence (starts gently after first paint, unfolds ~3.6s, then rests serene and still) */
+.r5-lotus-primary {
+  animation: r5LotusWhole 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.r5-lotus-secondary {
+  animation: r5LotusWholeSoft 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards;
+}
+
+.r5-lotus-corner {
+  animation: r5LotusCorner 3.8s cubic-bezier(0.22, 1, 0.36, 1) 0.90s forwards;
+}
+
+.r5-lotus-bloom .p-outer-l2 { animation: r5UnfoldL2 3.5s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards; }
+.r5-lotus-bloom .p-outer-r2 { animation: r5UnfoldR2 3.5s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards; }
+.r5-lotus-bloom .p-outer-l1 { animation: r5UnfoldL1 3.3s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards; }
+.r5-lotus-bloom .p-outer-r1 { animation: r5UnfoldR1 3.3s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards; }
+.r5-lotus-bloom .p-mid-l    { animation: r5UnfoldMidL 3.1s cubic-bezier(0.22, 1, 0.36, 1) 0.40s forwards; }
+.r5-lotus-bloom .p-mid-r    { animation: r5UnfoldMidR 3.1s cubic-bezier(0.22, 1, 0.36, 1) 0.40s forwards; }
+.r5-lotus-bloom .p-inner-l  { animation: r5UnfoldInL 2.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+.r5-lotus-bloom .p-inner-r  { animation: r5UnfoldInR 2.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+.r5-lotus-bloom .lotus-core { animation: r5CoreGlow 3.2s ease-out 0.80s forwards; }
+
+@keyframes r5LotusWhole {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.64); }
+  25%  { opacity: 0.72; }
+  100% { opacity: 0.90; transform: translateY(0) scale(1); }
+}
+
+@keyframes r5LotusWholeSoft {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.66); }
+  30%  { opacity: 0.65; }
+  100% { opacity: 0.80; transform: translateY(0) scale(1); }
+}
+
+@keyframes r5LotusCorner {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.72); }
+  100% { opacity: 0.56; transform: translateY(0) scale(1); }
+}
+
+@keyframes r5UnfoldL2   { to { transform: rotate(0deg) scale(1); opacity: 0.92; } }
+@keyframes r5UnfoldR2   { to { transform: rotate(0deg) scale(1); opacity: 0.92; } }
+@keyframes r5UnfoldL1   { to { transform: rotate(0deg) scale(1); opacity: 0.96; } }
+@keyframes r5UnfoldR1   { to { transform: rotate(0deg) scale(1); opacity: 0.96; } }
+@keyframes r5UnfoldMidL { to { transform: rotate(0deg) scale(1); opacity: 0.98; } }
+@keyframes r5UnfoldMidR { to { transform: rotate(0deg) scale(1); opacity: 0.98; } }
+@keyframes r5UnfoldInL  { to { transform: rotate(0deg) scale(1); opacity: 1; } }
+@keyframes r5UnfoldInR  { to { transform: rotate(0deg) scale(1); opacity: 1; } }
+@keyframes r5CoreGlow   { to { transform: scale(1); opacity: 0.92; } }
+
+/* Accessibility: prefers-reduced-motion shows static fully-bloomed final state immediately */
 @media (prefers-reduced-motion: reduce) {
+  .r5-hero-sky,
   .r5-cloud-mist,
-  .r5-lotus-ornament,
-  .r5-lotus-ornament .petal-outer-l,
-  .r5-lotus-ornament .petal-outer-r {
+  .r5-lotus-bloom,
+  .r5-lotus-bloom .lotus-p,
+  .r5-lotus-bloom .lotus-core {
     animation: none !important;
     transform: none !important;
   }
-  .r5-cloud-mist {
-    opacity: 1;
+  .r5-hero-sky,
+  .r5-cloud-mist,
+  .r5-lotus-bloom .lotus-p,
+  .r5-lotus-bloom .lotus-core {
+    opacity: 1 !important;
   }
-  .r5-lotus-ornament {
-    opacity: 0.30;
-  }
+  .r5-lotus-primary   { opacity: 0.88 !important; }
+  .r5-lotus-secondary { opacity: 0.78 !important; }
+  .r5-lotus-corner    { opacity: 0.54 !important; }
 }
 
 /* ---- 02. Welcome + Pure Land Tradition (Merged, Zero Duplicate Opening Hours) ---- */
@@ -657,12 +734,19 @@ body.v2-e.v2-e-r5 .v2de-buddha-img {
     flex: 0 0 100%;
   }
 
-  .r5-lotus-left {
-    width: 90px;
-    bottom: 8px;
+  .r5-lotus-primary {
+    left: 6%;
+    bottom: 2px;
+    width: 96px;
   }
 
-  .r5-lotus-right {
+  .r5-lotus-secondary {
+    right: 6%;
+    bottom: 12px;
+    width: 82px;
+  }
+
+  .r5-lotus-corner {
     display: none;
   }
 }
