@@ -133,53 +133,34 @@
       vec3 rig = texture2D(u_rig, v_uv).rgb;
       float cloth = rig.r;
       float cloudLotus = rig.g;
-      float limb = rig.b;
 
       float gust = gustAt(u_time, v_uv.x);
       vec2 uv = v_uv;
 
-      // A. Soft-Skinned Lifelike Body Articulation (Head, Welcoming Right Hand, Lotus Left Hand)
-      if (limb > 0.002) {
-        if (v_uv.y < 0.285) {
-          float headAng = 0.015 * sin(u_time * 0.56) + 0.006 * sin(u_time * 1.12 - 0.7);
-          vec2 headPivot = vec2(0.513, 0.262);
-          vec2 rotUv = rotateAround(uv, headPivot, -headAng * limb, u_aspect);
-          rotUv.y += 0.0014 * sin(u_time * 0.56) * limb;
-          uv = rotUv;
-        } else if (v_uv.x < 0.41 && v_uv.y > 0.47 && v_uv.y < 0.63) {
-          float rhAng = 0.036 * sin(u_time * 0.64 - 0.6) + 0.020 * gust;
-          vec2 rhPivot = vec2(0.326, 0.498);
-          vec2 rotUv = rotateAround(uv, rhPivot, -rhAng * limb, u_aspect);
-          float tip = smoothstep(0.54, 0.60, v_uv.y) * limb;
-          rotUv.x -= tip * (0.0022 * gust + 0.0011 * sin(u_time * 1.1 + v_uv.y * 20.0));
-          uv = rotUv;
-        } else if (v_uv.x > 0.47 && v_uv.y > 0.26 && v_uv.y < 0.42) {
-          float lhAng = -0.024 * sin(u_time * 0.64 + 0.35) + 0.012 * gust;
-          vec2 lhPivot = vec2(0.614, 0.364);
-          vec2 rotUv = rotateAround(uv, lhPivot, -lhAng * limb, u_aspect);
-          uv = rotUv;
-        }
-      }
+      // Sacred Anatomy Invariant: Head, face, torso, BOTH hands & ALL fingers are 100% still (zero limb shear!)
 
-      // B. Traveling Left -> Right Silk Cloth Wave (Saffron Sleeves & Lower Robe Skirt)
-      float silkWave = sin(v_uv.y * 17.0 - u_time * 3.0 + v_uv.x * 5.0)
-                     + 0.42 * sin(v_uv.y * 29.0 - u_time * 4.5 + v_uv.x * 8.0);
+      // A. Traveling Left -> Right Silk Cloth Wave (Saffron Sleeves & Lower Robe Skirt, strictly away from hands)
+      float silkWave = sin(v_uv.y * 16.0 - u_time * 2.8 + v_uv.x * 4.5)
+                     + 0.38 * sin(v_uv.y * 27.0 - u_time * 4.2 + v_uv.x * 7.5);
       float clothShiftX = cloth * (
-        gust * (0.0150 + 0.0055 * silkWave)
-        + 0.0013 * sin(v_uv.y * 11.0 - u_time * 1.1)
+        gust * (0.0135 + 0.0046 * silkWave)
+        + 0.0012 * sin(v_uv.y * 11.0 - u_time * 1.05)
       );
-      float clothShiftY = cloth * gust * 0.0022 * cos(v_uv.y * 20.0 - u_time * 3.2);
+      float clothShiftY = cloth * gust * 0.0018 * cos(v_uv.y * 19.0 - u_time * 3.0);
 
-      // C. Traveling Left -> Right Painted Clouds + 6 Foot Lotuses + Handheld Lotus Breeze
+      // B. Traveling Left -> Right Painted Clouds + 6 Foot Lotuses + Tender Handheld Lotus Petals
+      // Handheld lotus petals (v_uv.y < 0.35) sway softly at 0.48x amplitude right atop the locked calyx/stem
+      float isHandheld = 1.0 - smoothstep(0.32, 0.38, v_uv.y);
+      float clAmp = mix(1.0, 0.48, isHandheld);
       float cloudWave = sin(v_uv.x * 9.5 - u_time * 1.65 + v_uv.y * 7.5)
                       + 0.45 * cos(v_uv.y * 15.0 - u_time * 1.20);
-      float cloudShiftX = cloudLotus * (
-        gust * (0.0180 + 0.0042 * cloudWave)
-        + 0.0016 * sin(u_time * 0.78 + v_uv.y * 10.0)
+      float cloudShiftX = cloudLotus * clAmp * (
+        gust * (0.0165 + 0.0038 * cloudWave)
+        + 0.0016 * sin(u_time * 0.82 + v_uv.y * 10.0)
       );
-      float cloudShiftY = cloudLotus * (
-        gust * 0.0028 * sin(v_uv.x * 13.0 - u_time * 2.3)
-        + 0.0015 * cos(u_time * 0.68 + v_uv.x * 11.0)
+      float cloudShiftY = cloudLotus * clAmp * (
+        gust * 0.0024 * sin(v_uv.x * 13.0 - u_time * 2.2)
+        + 0.0014 * cos(u_time * 0.72 + v_uv.x * 11.0)
       );
 
       uv.x -= (clothShiftX + cloudShiftX);
@@ -187,15 +168,17 @@
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
 
-      // D. Per-Pixel Specular Silk Fold Illumination
-      float foldSheen = cloth * gust * (0.5 + 0.5 * cos(v_uv.y * 17.0 - u_time * 3.0 + v_uv.x * 5.0));
-      col.rgb += vec3(0.055, 0.040, 0.012) * foldSheen * col.a;
+      // C. Per-Pixel Specular Silk Fold Illumination
+      float foldSheen = cloth * gust * (0.5 + 0.5 * cos(v_uv.y * 16.0 - u_time * 2.8 + v_uv.x * 4.5));
+      col.rgb += vec3(0.052, 0.038, 0.012) * foldSheen * col.a;
 
-      // E. Analytic Golden Head Halo Shimmer (pure math, zero alpha-channel dependency!)
+      // D. Analytic Golden Head Halo Shimmer (pure math, strictly outside Buddha head/hair!)
       vec2 hc = vec2(0.4878, 0.1914);
       vec2 hd = (v_uv - hc) * u_aspect;
       float hDist = length(hd);
-      float inHalo = smoothstep(0.186, 0.170, hDist) * (1.0 - clamp(limb * 1.8, 0.0, 1.0)) * smoothstep(0.285, 0.235, v_uv.y);
+      vec2 faceD = (v_uv - vec2(0.495, 0.212)) / vec2(0.088, 0.078);
+      float outsideFace = smoothstep(0.88, 1.18, length(faceD));
+      float inHalo = smoothstep(0.186, 0.170, hDist) * outsideFace * smoothstep(0.285, 0.235, v_uv.y);
       if (inHalo > 0.005) {
         float ang = atan(hd.y, hd.x);
         float rays = 0.5 + 0.5 * cos(ang * 12.0 - u_time * 0.18);
@@ -205,10 +188,13 @@
         col.rgb += vec3(1.0, 0.92, 0.66) * glow * col.a;
       }
 
-      // F. Built-in Soft Radial Edge Feather + strict premultiplied-alpha clamp (0 <= RGB <= A -> ZERO iOS Metal color wrap!)
+      // E. Generous Soft Edge Feather: preserves Amitabha's FULL foot lotuses & wide auspicious clouds
+      // while melting the outermost borders invisibly into the expanded Hero cloud sea!
       col.rgb = clamp(col.rgb, vec3(0.0), vec3(col.a));
-      vec2 fe = (v_uv - vec2(0.51, 0.45)) / vec2(0.46, 0.49);
-      float edgeMask = 1.0 - smoothstep(0.70, 1.03, length(fe));
+      float sideFeather = smoothstep(0.0, 0.10, v_uv.x) * smoothstep(1.0, 0.89, v_uv.x);
+      float topFeather  = smoothstep(0.0, 0.035, v_uv.y);
+      float botFeather  = smoothstep(1.0, 0.88, v_uv.y);
+      float edgeMask = sideFeather * topFeather * botFeather;
 
       gl_FragColor = vec4(col.rgb * edgeMask, col.a * edgeMask);
     }
@@ -343,6 +329,7 @@
         drawFrame(0);
         canvas.classList.add('r5-gl-ready');
         if (opts.onReady) opts.onReady();
+        canvas._r5DrawAt = drawFrame;
 
         window.addEventListener('resize', resize, { passive: true });
         if (typeof ResizeObserver !== 'undefined') {
@@ -576,7 +563,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212k';
+    const cacheTag = window.R5_ANIM_VER || '20261212m';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');

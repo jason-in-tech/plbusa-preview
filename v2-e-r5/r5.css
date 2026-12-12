@@ -46,6 +46,28 @@ body.v2-e.v2-e-r5 .hero-v2de {
   50%      { opacity: 1; }
 }
 
+/* Expanded Pure Land Auspicious Cloud Sea (祥雲鋪展 · 雲海微漫) — sampled from Amitabha's own painted clouds */
+.r5-hero-cloud-sea {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -14px;
+  height: 46%;
+  pointer-events: none;
+  z-index: 1;
+  background: url('../assets/r5-anim/hero-cloud-sea.webp?v=20261212m') center bottom / 100% 100% no-repeat;
+  opacity: 0.76;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.70) 34%, #000 72%, rgba(0, 0, 0, 0.88) 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.70) 34%, #000 72%, rgba(0, 0, 0, 0.88) 100%);
+  animation: r5CloudSeaDrift 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes r5CloudSeaDrift {
+  0%, 100% { transform: translate3d(-1.4%, 0, 0); }
+  50%      { transform: translate3d(1.6%, -4px, 0); }
+}
+
 /* GPU-accelerated ambient golden Buddha-light motes canvas */
 .r5-golden-motes {
   position: absolute;
@@ -1612,6 +1634,12 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
 
   .r5-birds-sky {
     height: 118px;
+  }
+
+  .r5-hero-cloud-sea {
+    height: 30%;
+    opacity: 0.62;
+    background-size: 165% 100%;
   }
 
   .r5-tree-frond {
