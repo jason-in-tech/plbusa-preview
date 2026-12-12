@@ -129,64 +129,109 @@
       return pivot + r / asp;
     }
 
+    vec2 applyLotusBloom(vec2 uv, vec2 baseUv, vec2 center, vec2 calyx, vec2 rad, float t, float delay, float dur, float phase, float gust, float mask) {
+      vec2 rel = (baseUv - center) / rad;
+      float r2 = dot(rel, rel);
+      if (r2 >= 1.44 || mask < 0.005) return uv;
+      float w = smoothstep(1.20, 0.22, sqrt(r2)) * mask;
+
+      float raw = clamp((t - delay) / dur, 0.0, 1.0);
+      float openP = 1.0 - pow(1.0 - raw, 3.0);
+      float furl = 1.0 - openP;
+
+      vec2 outUv = uv;
+      // 1. Slow graceful petal-unfolding bloom when page first opens (bud -> full bloom over ~4.8s)
+      if (furl > 0.001) {
+        vec2 dc = outUv - calyx;
+        // Horizontal furling inward toward calyx + vertical bud rise
+        vec2 furled = calyx + vec2(dc.x * (1.0 + 0.62 * furl), dc.y * (1.0 + 0.16 * furl) - 0.011 * furl);
+        // Outer left/right petals cup gently inward when furled, unfolding outward as furl -> 0
+        float sideAmt = clamp(abs(dc.x) / max(0.01, rad.x), 0.0, 1.0);
+        float curlAng = (dc.x < 0.0 ? 1.0 : -1.0) * 0.24 * furl * sideAmt;
+        furled = rotateAround(furled, calyx, curlAng, u_aspect);
+        outUv = mix(outUv, furled, w);
+      }
+
+      // 2. Continuous gentle sway atop the drifting auspicious clouds after opening
+      float swayAng = (0.25 + 0.75 * openP) * (
+        0.036 * sin(t * 0.86 + phase)
+        + 0.022 * gust * sin(t * 1.65 + phase * 1.3)
+      );
+      vec2 swayed = rotateAround(outUv, calyx, -swayAng * w, u_aspect);
+      return swayed;
+    }
+
     void main() {
       vec3 rig = texture2D(u_rig, v_uv).rgb;
-      float cloth = rig.r;
       float cloudLotus = rig.g;
+      float handLotus = rig.b;
 
-      float t = u_time + 2.2;
-      float gust = gustAt(t, v_uv.x);
+      float gust = gustAt(u_time + 1.4, v_uv.x);
       vec2 uv = v_uv;
 
-      // Sacred Anatomy Invariant: Head, face, torso, BOTH hands & ALL fingers are 100% still (zero limb shear!)
+      // Sacred Anatomy & Robe Invariant:
+      // Head, face, body, BOTH hands, ALL fingers, AND entire saffron robe have ZERO animation (100% still!)
 
-      // A. Traveling Left -> Right Silk Cloth Wave (Saffron Sleeves & Lower Robe Skirt, strictly away from hands)
-      float silkWave = sin(v_uv.y * 16.0 - t * 2.8 + v_uv.x * 4.5)
-                     + 0.38 * sin(v_uv.y * 27.0 - t * 4.2 + v_uv.x * 7.5);
-      float clothShiftX = cloth * (
-        gust * (0.0135 + 0.0046 * silkWave)
-        + 0.0018 * sin(v_uv.y * 11.0 - t * 1.15)
+      // A. Auspicious Foot Clouds & Foot Lotuses Drift (pure painted cloud sea beneath Amitabha)
+      float cloudWave = sin(v_uv.x * 9.0 - u_time * 1.35 + v_uv.y * 7.0)
+                      + 0.45 * cos(v_uv.y * 14.0 - u_time * 1.05);
+      float cloudShiftX = cloudLotus * (
+        gust * (0.0135 + 0.0032 * cloudWave)
+        + 0.0042 * sin(u_time * 0.72 + v_uv.y * 8.5)
       );
-      float clothShiftY = cloth * gust * 0.0018 * cos(v_uv.y * 19.0 - t * 3.0);
+      float cloudShiftY = cloudLotus * (
+        gust * 0.0022 * sin(v_uv.x * 12.0 - u_time * 1.9)
+        + 0.0020 * cos(u_time * 0.64 + v_uv.x * 10.0)
+      );
+      uv.x -= cloudShiftX;
+      uv.y -= cloudShiftY;
 
-      // B. Traveling Left -> Right Painted Clouds + 6 Foot Lotuses + Tender Handheld Lotus Petals
-      // Handheld lotus petals (v_uv.y < 0.35) sway softly at 0.48x amplitude right atop the locked calyx/stem
-      float isHandheld = 1.0 - smoothstep(0.32, 0.38, v_uv.y);
-      float clAmp = mix(1.0, 0.48, isHandheld);
-      float cloudWave = sin(v_uv.x * 9.5 - t * 1.65 + v_uv.y * 7.5)
-                      + 0.45 * cos(v_uv.y * 15.0 - t * 1.20);
-      float cloudShiftX = cloudLotus * clAmp * (
-        gust * (0.0165 + 0.0038 * cloudWave)
-        + 0.0022 * sin(t * 0.88 + v_uv.y * 10.0)
-      );
-      float cloudShiftY = cloudLotus * clAmp * (
-        gust * 0.0024 * sin(v_uv.x * 13.0 - t * 2.2)
-        + 0.0016 * cos(t * 0.76 + v_uv.x * 11.0)
-      );
+      // B. Slow Opening Bloom of Foot Lotuses on Page Open -> Continuous Sway with Auspicious Clouds
+      if (v_uv.y > 0.74 && cloudLotus > 0.005) {
+        // Crimson main lotus (left-front)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.340, 0.885), vec2(0.340, 0.918), vec2(0.128, 0.058), u_time, 0.25, 4.8, 0.0, gust, cloudLotus);
+        // Violet main lotus (center-front)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.558, 0.954), vec2(0.560, 0.974), vec2(0.106, 0.052), u_time, 0.55, 5.0, 1.4, gust, cloudLotus);
+        // Pink lotus (far-right)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.932, 0.942), vec2(0.932, 0.962), vec2(0.068, 0.052), u_time, 0.85, 4.8, 2.7, gust, cloudLotus);
+        // White bud (upper-left cloud)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.236, 0.812), vec2(0.238, 0.830), vec2(0.042, 0.034), u_time, 0.45, 4.5, 0.9, gust, cloudLotus);
+        // Golden bud (right-front)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.842, 0.905), vec2(0.842, 0.922), vec2(0.044, 0.038), u_time, 0.75, 4.6, 2.1, gust, cloudLotus);
+        // Lavender bud (far-left)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.076, 0.934), vec2(0.078, 0.950), vec2(0.042, 0.034), u_time, 0.60, 4.6, 3.6, gust, cloudLotus);
+        // Small lower buds (mid-left pale bud & mid-right blue lotus)
+        uv = applyLotusBloom(uv, v_uv, vec2(0.422, 0.966), vec2(0.422, 0.985), vec2(0.034, 0.030), u_time, 0.70, 4.5, 4.3, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, vec2(0.706, 0.974), vec2(0.706, 0.992), vec2(0.052, 0.030), u_time, 0.80, 4.6, 5.1, gust, cloudLotus);
+      }
 
-      uv.x -= (clothShiftX + cloudShiftX);
-      uv.y -= (clothShiftY + cloudShiftY);
+      // C. Amitabha's Handheld Pink Lotus: Continuous Gentle Sway around its Calyx (zero finger/robe movement!)
+      if (handLotus > 0.005) {
+        vec2 hlCalyx = vec2(0.568, 0.313);
+        float hlAng = 0.056 * sin(u_time * 0.92 + 0.35)
+                    + 0.028 * gust * sin(u_time * 1.85 + 0.9);
+        vec2 hlRot = rotateAround(uv, hlCalyx, -hlAng * handLotus, u_aspect);
+        hlRot.y += handLotus * 0.0018 * sin(u_time * 1.35);
+        uv = hlRot;
+      }
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
 
-      // C. Per-Pixel Specular Silk Fold Illumination
-      float foldSheen = cloth * (0.20 + 0.80 * gust) * (0.5 + 0.5 * cos(v_uv.y * 16.0 - t * 2.8 + v_uv.x * 4.5));
-      col.rgb += vec3(0.052, 0.038, 0.012) * foldSheen * col.a;
-
-      // D. Analytic Golden Head Halo Shimmer (pure math, strictly outside Buddha head/hair!)
+      // D. Analytic Golden Head Halo Animation (圓光動畫: breathing aura + rotating 12-spoke Buddha-light rays + rim)
       vec2 hc = vec2(0.4878, 0.1914);
       vec2 hd = (v_uv - hc) * u_aspect;
       float hDist = length(hd);
       vec2 faceD = (v_uv - vec2(0.495, 0.212)) / vec2(0.088, 0.078);
       float outsideFace = smoothstep(0.88, 1.18, length(faceD));
-      float inHalo = smoothstep(0.186, 0.170, hDist) * outsideFace * smoothstep(0.285, 0.235, v_uv.y);
+      float inHalo = smoothstep(0.188, 0.170, hDist) * outsideFace * smoothstep(0.285, 0.235, v_uv.y);
       if (inHalo > 0.005) {
         float ang = atan(hd.y, hd.x);
-        float rays = 0.5 + 0.5 * cos(ang * 12.0 - t * 0.20);
-        float breathe = 0.55 + 0.45 * sin(t * 0.82);
-        float rim = smoothstep(0.125, 0.168, hDist);
-        float glow = inHalo * (0.048 * breathe * (0.6 + 0.4 * rays) + 0.092 * rim * breathe);
-        col.rgb += vec3(1.0, 0.92, 0.66) * glow * col.a;
+        float rays = 0.5 + 0.5 * cos(ang * 12.0 - u_time * 0.34);
+        float rays2 = 0.5 + 0.5 * cos(ang * 24.0 + u_time * 0.22);
+        float breathe = 0.50 + 0.50 * sin(u_time * 0.90);
+        float rim = smoothstep(0.118, 0.168, hDist);
+        float glow = inHalo * (0.068 * breathe * (0.50 + 0.35 * rays + 0.15 * rays2) + 0.118 * rim * (0.45 + 0.55 * breathe));
+        col.rgb += vec3(1.0, 0.93, 0.68) * glow * col.a;
       }
 
       // E. Generous Soft Edge Feather + strict premultiplied-alpha clamp (ZERO iOS Metal color wrap!)
@@ -563,7 +608,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212p';
+    const cacheTag = window.R5_ANIM_VER || '20261212q';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
