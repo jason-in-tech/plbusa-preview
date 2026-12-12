@@ -200,6 +200,23 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   mask-image: none;
 }
 
+/* Real-Time GPU WebGL Per-Pixel Living Buddha Canvas (seamlessly replaces fallback <img> once uploaded) */
+.r5-buddha-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.r5-buddha-gl.r5-gl-ready {
+  opacity: 1;
+}
+
 .r5-stage-layer {
   position: absolute;
   display: block;
@@ -486,9 +503,20 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   .r5-dewdrop-mover,
   .r5-dewdrop-body,
   .r5-water-stream,
-  .r5-water-ripple {
+  .r5-water-ripple,
+  .r5-hall-beam,
+  .r5-incense-spark,
+  .r5-tree-frond,
+  .r5-dharma-petal,
+  .r5-footer-glow,
+  .r5-lantern-mote {
     animation: none !important;
     transform: none !important;
+  }
+  .r5-buddha-gl,
+  .r5-welcome-gl,
+  .r5-birds-canvas {
+    display: none !important;
   }
   .r5-hero-sky,
   .r5-cloud-mist {
@@ -547,6 +575,34 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   width: 100%;
   height: 100%;
   object-fit: fill;
+}
+
+/* Real-Time GPU WebGL Per-Pixel Living Lotus Pond Canvas (lotus flex + leaf sway + optical water refraction!) */
+.r5-welcome-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.r5-welcome-gl.r5-gl-ready {
+  opacity: 1;
+}
+
+/* Crystal Dewdrop positioned directly inside the cupped jade lotus leaf basin */
+.r5-dewdrop-anchor {
+  position: absolute;
+  left: 84.2%;
+  top: 72.5%;
+  width: 24px;
+  height: 24px;
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* ---- Flowing Serene Lotus Pond Water + Concentric Stem Ripples (Bottom Water Band) ---- */
@@ -766,8 +822,230 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
 
 /* ---- Modern Scroll-Reveal Choreography + Subtle Specular Sheen + Content-Visibility ---- */
 .r5-section {
+  position: relative;
+  overflow: hidden;
   content-visibility: auto;
   contain-intrinsic-size: 1px 520px;
+}
+
+.r5-section > .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Shared background atmosphere wrapper for Sections 03..06 (never intercepts clicks or obscures copy) */
+.r5-sec-atmo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ---- 03. Seven-Jewel Dharma Hall Morning Golden Sunbeams (七寶講堂 · 慈光降臨) ---- */
+.r5-hall-beam {
+  position: absolute;
+  top: -22%;
+  width: 34%;
+  height: 145%;
+  transform-origin: top center;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 232, 174, 0.34) 0%,
+    rgba(250, 222, 158, 0.14) 55%,
+    rgba(250, 222, 158, 0) 100%
+  );
+  filter: blur(18px);
+  will-change: transform, opacity;
+}
+
+.r5-hall-beam-1 {
+  right: 8%;
+  transform: rotate(22deg);
+  animation: r5BeamGlideA 14s ease-in-out infinite;
+}
+
+.r5-hall-beam-2 {
+  right: 26%;
+  width: 24%;
+  transform: rotate(19deg);
+  animation: r5BeamGlideB 18s ease-in-out 2.5s infinite;
+}
+
+@keyframes r5BeamGlideA {
+  0%, 100% { opacity: 0.45; transform: rotate(21deg) translateX(0); }
+  50%      { opacity: 0.92; transform: rotate(24deg) translateX(-28px); }
+}
+
+@keyframes r5BeamGlideB {
+  0%, 100% { opacity: 0.32; transform: rotate(18deg) translateX(0); }
+  50%      { opacity: 0.78; transform: rotate(21deg) translateX(24px); }
+}
+
+.r5-incense-spark {
+  position: absolute;
+  bottom: 12%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 238, 186, 0.92) 0%, rgba(235, 184, 96, 0.35) 55%, transparent 100%);
+  animation: r5IncenseRise 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.r5-sp-1 { right: 14%; animation-delay: 0s;   animation-duration: 11s; }
+.r5-sp-2 { right: 24%; animation-delay: 3.1s; animation-duration: 13s; }
+.r5-sp-3 { right: 36%; animation-delay: 6.2s; animation-duration: 12s; }
+.r5-sp-4 { right: 9%;  animation-delay: 8.5s; animation-duration: 14s; }
+
+@keyframes r5IncenseRise {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.7); }
+  18%  { opacity: 0.72; }
+  80%  { opacity: 0.42; }
+  100% { opacity: 0;    transform: translate3d(18px, -190px, 0) scale(1.25); }
+}
+
+/* ---- 04. Sevenfold Rows of Trees · Gentle Lotus Petal Rain (七重行樹 · 花雨微拂) ---- */
+.r5-tree-frond {
+  position: absolute;
+  width: 195px;
+  height: auto;
+  will-change: transform;
+}
+
+.r5-tree-frond-r {
+  top: -8px;
+  right: -12px;
+  transform-origin: 92% 6%;
+  animation: r5FrondSwayR 12s ease-in-out infinite;
+}
+
+.r5-tree-frond-l {
+  bottom: -14px;
+  left: -14px;
+  transform-origin: 8% 92%;
+  animation: r5FrondSwayL 14s ease-in-out 1.4s infinite;
+}
+
+@keyframes r5FrondSwayR {
+  0%, 100% { transform: rotate(0deg); }
+  26%      { transform: rotate(3.6deg); }
+  52%      { transform: rotate(0.4deg); }
+  72%      { transform: rotate(2.6deg); }
+}
+
+@keyframes r5FrondSwayL {
+  0%, 100% { transform: rotate(0deg); }
+  28%      { transform: rotate(3.2deg); }
+  54%      { transform: rotate(0.2deg); }
+  74%      { transform: rotate(2.2deg); }
+}
+
+.r5-dharma-petal {
+  position: absolute;
+  top: -18px;
+  width: 12px;
+  height: 18px;
+  border-radius: 65% 35% 60% 40% / 75% 45% 55% 25%;
+  background: linear-gradient(135deg, rgba(255, 236, 224, 0.78) 0%, rgba(238, 190, 152, 0.44) 100%);
+  box-shadow: 0 1px 4px rgba(196, 148, 92, 0.14);
+  opacity: 0;
+  animation: r5PetalDrift 16s linear infinite;
+  will-change: transform, opacity;
+}
+
+.r5-dp-1 { left: 8%;  animation-delay: 0s;    animation-duration: 16s; }
+.r5-dp-2 { left: 26%; animation-delay: 4.2s;  animation-duration: 18s; }
+.r5-dp-3 { left: 54%; animation-delay: 8.6s;  animation-duration: 15s; }
+.r5-dp-4 { left: 76%; animation-delay: 2.4s;  animation-duration: 19s; }
+.r5-dp-5 { left: 90%; animation-delay: 11.2s; animation-duration: 17s; }
+
+@keyframes r5PetalDrift {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
+  12%  { opacity: 0.62; }
+  50%  { opacity: 0.55; transform: translate3d(44px, 240px, 0) rotate(130deg); }
+  88%  { opacity: 0.35; }
+  100% { opacity: 0;    transform: translate3d(84px, 490px, 0) rotate(260deg); }
+}
+
+/* ---- 05. Pure Land White Cranes Gliding Across Upper Sky (極樂清風 · 白鶴飛鳥掠空) ---- */
+.r5-birds-sky {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 98px;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.r5-birds-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- 06. Footer Lotus Lantern Horizon Glow & Blessing Motes (蓮池燈火 · 靜夜微光) ---- */
+body.v2-e.v2-e-r5 .site-footer {
+  position: relative;
+  overflow: hidden;
+}
+
+body.v2-e.v2-e-r5 .site-footer > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.r5-footer-atmo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.r5-footer-glow {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 78%;
+  height: 120px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 224, 152, 0.34) 0%, rgba(244, 198, 110, 0.12) 52%, transparent 78%);
+  animation: r5FooterLanternBreathe 9.5s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes r5FooterLanternBreathe {
+  0%, 100% { opacity: 0.52; transform: translateX(-50%) scaleX(0.96); }
+  50%      { opacity: 0.95; transform: translateX(-50%) scaleX(1.06); }
+}
+
+.r5-lantern-mote {
+  position: absolute;
+  bottom: 10%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 206, 0.95) 0%, rgba(234, 182, 92, 0.36) 55%, transparent 100%);
+  animation: r5LanternFloat 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.r5-lm-1 { left: 12%; animation-delay: 0s;   animation-duration: 12s; }
+.r5-lm-2 { left: 28%; animation-delay: 3.5s; animation-duration: 14s; }
+.r5-lm-3 { left: 46%; animation-delay: 6.2s; animation-duration: 11s; }
+.r5-lm-4 { left: 64%; animation-delay: 1.8s; animation-duration: 15s; }
+.r5-lm-5 { left: 78%; animation-delay: 8.4s; animation-duration: 13s; }
+.r5-lm-6 { left: 90%; animation-delay: 4.9s; animation-duration: 12.5s; }
+
+@keyframes r5LanternFloat {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.7); }
+  20%  { opacity: 0.68; }
+  80%  { opacity: 0.35; }
+  100% { opacity: 0;    transform: translate3d(12px, -135px, 0) scale(1.2); }
 }
 
 .r5-reveal {
@@ -1258,6 +1536,12 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
 }
 
 /* ---- Responsive Breakpoints ---- */
+@media (max-width: 1120px) {
+  .r5-welcome-inner {
+    max-width: 56%;
+  }
+}
+
 @media (max-width: 960px) {
   .r5-event-card {
     grid-template-columns: 260px 1fr;
@@ -1270,24 +1554,98 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 860px) {
   .r5-welcome-band {
-    padding: 36px 0 38px;
+    display: flex;
+    flex-direction: column;
+    padding: 34px 0 0;
+    min-height: 0;
+  }
+
+  .r5-welcome-inner {
+    max-width: 100%;
+  }
+
+  .r5-welcome-band > .container {
+    order: 1;
+    padding-bottom: 14px;
+  }
+
+  /* Dedicated crystal-clear full-vibrancy mobile & tablet Lotus Pond showcase BELOW text */
+  .r5-welcome-stage-wrap {
+    order: 2;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 290px;
+    overflow: hidden;
   }
 
   .r5-welcome-stage {
-    right: -12%;
+    right: -2%;
+    bottom: 0;
     height: 100%;
-    opacity: 0.72;
+    width: auto;
+    aspect-ratio: 16 / 9;
+    opacity: 1;
+    /* Seamless feather on BOTH left edge (for 600..860px tablets) AND top edge! */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.72) 14%, #000 30%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.72) 14%, #000 30%, #000 100%);
   }
 
   .r5-welcome-veil {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.88) 60%,
-      rgba(255, 255, 255, 0.52) 100%
-    );
+    background: linear-gradient(180deg, #FAF6EE 0%, rgba(250, 246, 238, 0) 24%);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .r5-dewdrop-anchor {
+    left: 83.5%;
+    top: 71.0%;
+  }
+
+  .r5-dewdrop-svg {
+    width: 17px;
+    height: 17px;
+    margin-left: -8.5px;
+    margin-top: -8.5px;
+    animation-name: r5DewRollMobile;
+  }
+}
+
+@keyframes r5DewRollMobile {
+  0%, 100% { transform: translate3d(-9px, -4px, 0); }
+  22%      { transform: translate3d(1px, 2px, 0); }
+  38%      { transform: translate3d(11px, 5px, 0); }
+  52%      { transform: translate3d(7px, 6px, 0); }
+  74%      { transform: translate3d(-11px, -2px, 0); }
+  86%      { transform: translate3d(-12px, -5px, 0); }
+}
+
+@media (max-width: 780px) {
+  .r5-welcome-stage-wrap {
+    height: 248px;
+  }
+
+  .r5-welcome-stage {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .r5-dewdrop-svg {
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    margin-top: -9px;
+  }
+
+  .r5-birds-sky {
+    height: 68px;
+  }
+
+  .r5-tree-frond {
+    opacity: 0.48;
+    width: 120px;
   }
 
   .r5-section {
