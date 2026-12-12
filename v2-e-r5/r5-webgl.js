@@ -132,20 +132,48 @@
     void main() {
       vec3 rig = texture2D(u_rig, v_uv).rgb;
       float cloth = rig.r;
+      float cloudLotus = rig.g;
 
-      float gust = gustAt(u_time, v_uv.x);
+      float t = u_time + 2.2;
+      float gust = gustAt(t, v_uv.x);
       vec2 uv = v_uv;
 
-      // Pure Sacred Stillness (Zero UV rubber-sheet pixel-dragging anywhere on Amitabha Buddha!)
-      // Instead, animate pure luminous light: golden silk-fold radiance sheen + breathing head halo.
-      vec4 col = texture2D(u_img, uv);
+      // Sacred Anatomy Invariant: Head, face, torso, BOTH hands & ALL fingers are 100% still (zero limb shear!)
 
-      // A. Subtle Traveling Left -> Right Golden Silk-Light Sheen across saffron robe folds (pure light, zero pixel warp!)
-      float foldWave = 0.5 + 0.5 * cos(v_uv.y * 14.0 - u_time * 1.85 + v_uv.x * 4.5);
-      float foldSheen = cloth * (0.28 + 0.72 * gust) * foldWave;
-      col.rgb += vec3(0.045, 0.032, 0.010) * foldSheen * col.a;
+      // A. Traveling Left -> Right Silk Cloth Wave (Saffron Sleeves & Lower Robe Skirt, strictly away from hands)
+      float silkWave = sin(v_uv.y * 16.0 - t * 2.8 + v_uv.x * 4.5)
+                     + 0.38 * sin(v_uv.y * 27.0 - t * 4.2 + v_uv.x * 7.5);
+      float clothShiftX = cloth * (
+        gust * (0.0135 + 0.0046 * silkWave)
+        + 0.0018 * sin(v_uv.y * 11.0 - t * 1.15)
+      );
+      float clothShiftY = cloth * gust * 0.0018 * cos(v_uv.y * 19.0 - t * 3.0);
 
-      // B. Analytic Golden Head Halo Shimmer (pure math, strictly outside Buddha head/hair!)
+      // B. Traveling Left -> Right Painted Clouds + 6 Foot Lotuses + Tender Handheld Lotus Petals
+      // Handheld lotus petals (v_uv.y < 0.35) sway softly at 0.48x amplitude right atop the locked calyx/stem
+      float isHandheld = 1.0 - smoothstep(0.32, 0.38, v_uv.y);
+      float clAmp = mix(1.0, 0.48, isHandheld);
+      float cloudWave = sin(v_uv.x * 9.5 - t * 1.65 + v_uv.y * 7.5)
+                      + 0.45 * cos(v_uv.y * 15.0 - t * 1.20);
+      float cloudShiftX = cloudLotus * clAmp * (
+        gust * (0.0165 + 0.0038 * cloudWave)
+        + 0.0022 * sin(t * 0.88 + v_uv.y * 10.0)
+      );
+      float cloudShiftY = cloudLotus * clAmp * (
+        gust * 0.0024 * sin(v_uv.x * 13.0 - t * 2.2)
+        + 0.0016 * cos(t * 0.76 + v_uv.x * 11.0)
+      );
+
+      uv.x -= (clothShiftX + cloudShiftX);
+      uv.y -= (clothShiftY + cloudShiftY);
+
+      vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
+
+      // C. Per-Pixel Specular Silk Fold Illumination
+      float foldSheen = cloth * (0.20 + 0.80 * gust) * (0.5 + 0.5 * cos(v_uv.y * 16.0 - t * 2.8 + v_uv.x * 4.5));
+      col.rgb += vec3(0.052, 0.038, 0.012) * foldSheen * col.a;
+
+      // D. Analytic Golden Head Halo Shimmer (pure math, strictly outside Buddha head/hair!)
       vec2 hc = vec2(0.4878, 0.1914);
       vec2 hd = (v_uv - hc) * u_aspect;
       float hDist = length(hd);
@@ -154,14 +182,14 @@
       float inHalo = smoothstep(0.186, 0.170, hDist) * outsideFace * smoothstep(0.285, 0.235, v_uv.y);
       if (inHalo > 0.005) {
         float ang = atan(hd.y, hd.x);
-        float rays = 0.5 + 0.5 * cos(ang * 12.0 - u_time * 0.18);
-        float breathe = 0.55 + 0.45 * sin(u_time * 0.82);
+        float rays = 0.5 + 0.5 * cos(ang * 12.0 - t * 0.20);
+        float breathe = 0.55 + 0.45 * sin(t * 0.82);
         float rim = smoothstep(0.125, 0.168, hDist);
-        float glow = inHalo * (0.048 * breathe * (0.6 + 0.4 * rays) + 0.090 * rim * breathe);
+        float glow = inHalo * (0.048 * breathe * (0.6 + 0.4 * rays) + 0.092 * rim * breathe);
         col.rgb += vec3(1.0, 0.92, 0.66) * glow * col.a;
       }
 
-      // C. Generous Soft Edge Feather + strict premultiplied-alpha clamp (ZERO iOS Metal color wrap!)
+      // E. Generous Soft Edge Feather + strict premultiplied-alpha clamp (ZERO iOS Metal color wrap!)
       col.rgb = clamp(col.rgb, vec3(0.0), vec3(col.a));
       float sideFeather = smoothstep(0.0, 0.10, v_uv.x) * smoothstep(1.0, 0.89, v_uv.x);
       float topFeather  = smoothstep(0.0, 0.035, v_uv.y);
@@ -535,7 +563,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212n';
+    const cacheTag = window.R5_ANIM_VER || '20261212p';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
@@ -567,10 +595,13 @@
       }
     );
 
-    const welcomeStage =
-      typeof window.initR5LotusPond === 'function'
-        ? window.initR5LotusPond(welcomeCanvas, welcomeEl)
-        : null;
+    const welcomeStage = createWebGLStage(
+      welcomeCanvas,
+      '../assets/r5-anim/welcome-pot.jpg?v=' + cacheTag,
+      '../assets/r5-anim/welcome-rig-rgb.png?v=' + cacheTag,
+      WELCOME_FRAG_SRC,
+      { alpha: false, aspect: 16 / 9 }
+    );
 
     const heroMotes = initHeroMotes(motesCanvas, heroEl);
     const birdsEngine = initPureLandMistAndCranes(birdsCanvas, highlightsEl);
