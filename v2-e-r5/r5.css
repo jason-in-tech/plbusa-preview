@@ -182,7 +182,7 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   50%      { opacity: 0.56; transform: translate(-50%, -50%) scale(1.03); }
 }
 
-/* Feather-masked Buddha + lotus/cloud foreground container */
+/* Feather-masked Buddha container (CSS mask auto-disabled once WebGL takes over, since GLSL computes feather per pixel!) */
 .r5-buddha-masked {
   position: relative;
   display: inline-block;
@@ -190,6 +190,11 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   z-index: 1;
   -webkit-mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
   mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
+}
+
+.r5-buddha-masked.r5-gl-active {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
@@ -200,7 +205,7 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   mask-image: none;
 }
 
-/* Real-Time GPU WebGL Per-Pixel Living Buddha Canvas (seamlessly replaces fallback <img> once uploaded) */
+/* Real-Time GPU WebGL Per-Pixel Living Buddha Canvas (seamlessly replaces fallback <img> once Frame 0 is drawn) */
 .r5-buddha-gl {
   position: absolute;
   inset: 0;
@@ -209,12 +214,11 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   display: block;
   z-index: 2;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.22s ease;
+  visibility: hidden;
 }
 
 .r5-buddha-gl.r5-gl-ready {
-  opacity: 1;
+  visibility: visible;
 }
 
 .r5-stage-layer {
@@ -586,23 +590,11 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   display: block;
   z-index: 1;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  visibility: hidden;
 }
 
 .r5-welcome-gl.r5-gl-ready {
-  opacity: 1;
-}
-
-/* Crystal Dewdrop positioned directly inside the cupped jade lotus leaf basin */
-.r5-dewdrop-anchor {
-  position: absolute;
-  left: 84.2%;
-  top: 72.5%;
-  width: 24px;
-  height: 24px;
-  z-index: 2;
-  pointer-events: none;
+  visibility: visible;
 }
 
 /* ---- Flowing Serene Lotus Pond Water + Concentric Stem Ripples (Bottom Water Band) ---- */
@@ -824,8 +816,7 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
 .r5-section {
   position: relative;
   overflow: hidden;
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 520px;
+  scroll-margin-top: 96px;
 }
 
 .r5-section > .container {
@@ -843,69 +834,78 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
 }
 
 /* ---- 03. Seven-Jewel Dharma Hall Morning Golden Sunbeams (七寶講堂 · 慈光降臨) ---- */
+.r5-atmo-hall {
+  z-index: 3;
+}
+
 .r5-hall-beam {
   position: absolute;
-  top: -22%;
-  width: 34%;
-  height: 145%;
+  top: -18%;
+  width: 40%;
+  height: 140%;
   transform-origin: top center;
   background: linear-gradient(
     180deg,
-    rgba(255, 232, 174, 0.34) 0%,
-    rgba(250, 222, 158, 0.14) 55%,
-    rgba(250, 222, 158, 0) 100%
+    rgba(255, 224, 152, 0.34) 0%,
+    rgba(248, 212, 136, 0.14) 50%,
+    rgba(248, 212, 136, 0) 90%
   );
   filter: blur(18px);
+  mix-blend-mode: multiply;
   will-change: transform, opacity;
 }
 
 .r5-hall-beam-1 {
-  right: 8%;
+  right: 4%;
   transform: rotate(22deg);
-  animation: r5BeamGlideA 14s ease-in-out infinite;
+  animation: r5BeamGlideA 13s ease-in-out infinite;
 }
 
 .r5-hall-beam-2 {
   right: 26%;
-  width: 24%;
+  width: 28%;
   transform: rotate(19deg);
-  animation: r5BeamGlideB 18s ease-in-out 2.5s infinite;
+  animation: r5BeamGlideB 17s ease-in-out 2.5s infinite;
 }
 
 @keyframes r5BeamGlideA {
-  0%, 100% { opacity: 0.45; transform: rotate(21deg) translateX(0); }
-  50%      { opacity: 0.92; transform: rotate(24deg) translateX(-28px); }
+  0%, 100% { opacity: 0.42; transform: rotate(20deg) translateX(0); }
+  50%      { opacity: 0.90; transform: rotate(24deg) translateX(-26px); }
 }
 
 @keyframes r5BeamGlideB {
-  0%, 100% { opacity: 0.32; transform: rotate(18deg) translateX(0); }
-  50%      { opacity: 0.78; transform: rotate(21deg) translateX(24px); }
+  0%, 100% { opacity: 0.30; transform: rotate(17deg) translateX(0); }
+  50%      { opacity: 0.78; transform: rotate(21deg) translateX(22px); }
 }
 
 .r5-incense-spark {
   position: absolute;
-  bottom: 12%;
-  width: 6px;
-  height: 6px;
+  bottom: 14%;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 238, 186, 0.92) 0%, rgba(235, 184, 96, 0.35) 55%, transparent 100%);
-  animation: r5IncenseRise 12s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 232, 166, 0.95) 0%, rgba(226, 170, 78, 0.42) 55%, transparent 100%);
+  animation: r5IncenseRise 11s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-.r5-sp-1 { right: 14%; animation-delay: 0s;   animation-duration: 11s; }
-.r5-sp-2 { right: 24%; animation-delay: 3.1s; animation-duration: 13s; }
-.r5-sp-3 { right: 36%; animation-delay: 6.2s; animation-duration: 12s; }
-.r5-sp-4 { right: 9%;  animation-delay: 8.5s; animation-duration: 14s; }
+.r5-sp-1 { right: 12%; animation-delay: 0s;   animation-duration: 10.5s; }
+.r5-sp-2 { right: 28%; animation-delay: 2.8s; animation-duration: 12.5s; }
+.r5-sp-3 { left: 14%;  animation-delay: 5.5s; animation-duration: 11.5s; }
+.r5-sp-4 { right: 6%;  animation-delay: 7.8s; animation-duration: 13s; }
 
 @keyframes r5IncenseRise {
-  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.7); }
-  18%  { opacity: 0.72; }
-  80%  { opacity: 0.42; }
-  100% { opacity: 0;    transform: translate3d(18px, -190px, 0) scale(1.25); }
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.75); }
+  18%  { opacity: 0.78; }
+  80%  { opacity: 0.48; }
+  100% { opacity: 0;    transform: translate3d(18px, -210px, 0) scale(1.3); }
 }
 
 /* ---- 04. Sevenfold Rows of Trees · Gentle Lotus Petal Rain (七重行樹 · 花雨微拂) ---- */
+.r5-atmo-trees {
+  z-index: 3;
+}
+
 .r5-tree-frond {
   position: absolute;
   width: 195px;
@@ -914,70 +914,72 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
 }
 
 .r5-tree-frond-r {
-  top: -8px;
-  right: -12px;
+  top: -6px;
+  right: -10px;
   transform-origin: 92% 6%;
   animation: r5FrondSwayR 12s ease-in-out infinite;
 }
 
 .r5-tree-frond-l {
-  bottom: -14px;
-  left: -14px;
+  bottom: -12px;
+  left: -12px;
   transform-origin: 8% 92%;
   animation: r5FrondSwayL 14s ease-in-out 1.4s infinite;
 }
 
 @keyframes r5FrondSwayR {
   0%, 100% { transform: rotate(0deg); }
-  26%      { transform: rotate(3.6deg); }
+  26%      { transform: rotate(3.8deg); }
   52%      { transform: rotate(0.4deg); }
-  72%      { transform: rotate(2.6deg); }
+  72%      { transform: rotate(2.8deg); }
 }
 
 @keyframes r5FrondSwayL {
   0%, 100% { transform: rotate(0deg); }
-  28%      { transform: rotate(3.2deg); }
+  28%      { transform: rotate(3.4deg); }
   54%      { transform: rotate(0.2deg); }
-  74%      { transform: rotate(2.2deg); }
+  74%      { transform: rotate(2.4deg); }
 }
 
 .r5-dharma-petal {
   position: absolute;
   top: -18px;
-  width: 12px;
-  height: 18px;
+  width: 11px;
+  height: 16px;
   border-radius: 65% 35% 60% 40% / 75% 45% 55% 25%;
-  background: linear-gradient(135deg, rgba(255, 236, 224, 0.78) 0%, rgba(238, 190, 152, 0.44) 100%);
+  background: linear-gradient(135deg, rgba(252, 224, 210, 0.72) 0%, rgba(226, 168, 134, 0.44) 100%);
   box-shadow: 0 1px 4px rgba(196, 148, 92, 0.14);
   opacity: 0;
-  animation: r5PetalDrift 16s linear infinite;
+  animation: r5PetalDrift 15s linear infinite;
   will-change: transform, opacity;
 }
 
-.r5-dp-1 { left: 8%;  animation-delay: 0s;    animation-duration: 16s; }
-.r5-dp-2 { left: 26%; animation-delay: 4.2s;  animation-duration: 18s; }
-.r5-dp-3 { left: 54%; animation-delay: 8.6s;  animation-duration: 15s; }
-.r5-dp-4 { left: 76%; animation-delay: 2.4s;  animation-duration: 19s; }
-.r5-dp-5 { left: 90%; animation-delay: 11.2s; animation-duration: 17s; }
+.r5-dp-1 { left: 10%; animation-delay: 0s;    animation-duration: 15s; }
+.r5-dp-2 { left: 32%; animation-delay: 3.6s;  animation-duration: 17s; }
+.r5-dp-3 { left: 56%; animation-delay: 7.4s;  animation-duration: 14.5s; }
+.r5-dp-4 { left: 74%; animation-delay: 1.8s;  animation-duration: 18s; }
+.r5-dp-5 { left: 88%; animation-delay: 10.2s; animation-duration: 16s; }
 
 @keyframes r5PetalDrift {
   0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
-  12%  { opacity: 0.62; }
-  50%  { opacity: 0.55; transform: translate3d(44px, 240px, 0) rotate(130deg); }
-  88%  { opacity: 0.35; }
-  100% { opacity: 0;    transform: translate3d(84px, 490px, 0) rotate(260deg); }
+  12%  { opacity: 0.48; }
+  50%  { opacity: 0.42; transform: translate3d(40px, 240px, 0) rotate(130deg); }
+  88%  { opacity: 0.28; }
+  100% { opacity: 0;    transform: translate3d(76px, 500px, 0) rotate(260deg); }
 }
 
-/* ---- 05. Pure Land White Cranes Gliding Across Upper Sky (極樂清風 · 白鶴飛鳥掠空) ---- */
+/* ---- 05. Poetic Song-Dynasty Ink-Wash Mist & Distant Cranes (遠嵐飛鴻 · 水墨留白) ---- */
 .r5-birds-sky {
   position: absolute;
-  top: 20px;
+  top: 6px;
   left: 0;
   right: 0;
-  height: 98px;
+  height: 132px;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 76%, transparent 100%);
 }
 
 .r5-birds-canvas {
@@ -1000,7 +1002,7 @@ body.v2-e.v2-e-r5 .site-footer > .container {
 .r5-footer-atmo {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   overflow: hidden;
 }
@@ -1008,29 +1010,29 @@ body.v2-e.v2-e-r5 .site-footer > .container {
 .r5-footer-glow {
   position: absolute;
   left: 50%;
-  top: -30px;
-  width: 78%;
-  height: 120px;
+  top: -28px;
+  width: 86%;
+  height: 140px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 224, 152, 0.34) 0%, rgba(244, 198, 110, 0.12) 52%, transparent 78%);
-  animation: r5FooterLanternBreathe 9.5s ease-in-out infinite;
+  background: radial-gradient(ellipse at center, rgba(255, 214, 132, 0.42) 0%, rgba(242, 188, 96, 0.16) 54%, transparent 78%);
+  animation: r5FooterLanternBreathe 8.5s ease-in-out infinite;
   will-change: opacity, transform;
 }
 
 @keyframes r5FooterLanternBreathe {
-  0%, 100% { opacity: 0.52; transform: translateX(-50%) scaleX(0.96); }
-  50%      { opacity: 0.95; transform: translateX(-50%) scaleX(1.06); }
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scaleX(0.95); }
+  50%      { opacity: 1.00; transform: translateX(-50%) scaleX(1.08); }
 }
 
 .r5-lantern-mote {
   position: absolute;
   bottom: 10%;
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 244, 206, 0.95) 0%, rgba(234, 182, 92, 0.36) 55%, transparent 100%);
-  animation: r5LanternFloat 13s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 240, 192, 0.96) 0%, rgba(226, 170, 74, 0.44) 55%, transparent 100%);
+  animation: r5LanternFloat 11.5s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
@@ -1049,15 +1051,13 @@ body.v2-e.v2-e-r5 .site-footer > .container {
 }
 
 .r5-reveal {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  opacity: 1;
+  transform: none;
 }
 
 .r5-reveal.r5-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 body.v2-e.v2-e-r5 .hero-v2de .btn-cta,
@@ -1598,28 +1598,6 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
     -webkit-mask-image: none;
     mask-image: none;
   }
-
-  .r5-dewdrop-anchor {
-    left: 83.5%;
-    top: 71.0%;
-  }
-
-  .r5-dewdrop-svg {
-    width: 17px;
-    height: 17px;
-    margin-left: -8.5px;
-    margin-top: -8.5px;
-    animation-name: r5DewRollMobile;
-  }
-}
-
-@keyframes r5DewRollMobile {
-  0%, 100% { transform: translate3d(-9px, -4px, 0); }
-  22%      { transform: translate3d(1px, 2px, 0); }
-  38%      { transform: translate3d(11px, 5px, 0); }
-  52%      { transform: translate3d(7px, 6px, 0); }
-  74%      { transform: translate3d(-11px, -2px, 0); }
-  86%      { transform: translate3d(-12px, -5px, 0); }
 }
 
 @media (max-width: 780px) {
@@ -1632,20 +1610,13 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
     mask-image: none;
   }
 
-  .r5-dewdrop-svg {
-    width: 18px;
-    height: 18px;
-    margin-left: -9px;
-    margin-top: -9px;
-  }
-
   .r5-birds-sky {
-    height: 68px;
+    height: 118px;
   }
 
   .r5-tree-frond {
-    opacity: 0.48;
-    width: 120px;
+    opacity: 0.72;
+    width: 138px;
   }
 
   .r5-section {

@@ -1,6 +1,9 @@
 /* ==========================================================================
-   Round 5 — Real-Time GPU WebGL Per-Pixel Living Art Engine + Pure Land Scenes
-   Zero external dependencies | 60fps DPR-aware | Offscreen Auto-Pause | A11y Safe
+   Round 5 — iOS/Safari/Chrome-Hardened Real-Time GPU WebGL Per-Pixel Art Engine
+   - Power-Of-Two (POT) Hardware Trilinear Mipmaps (zero mobile aliasing/speckle!)
+   - 100% Opaque RGB Rig Maps (immune to iOS CoreGraphics alpha premultiply!)
+   - Built-in GLSL radial feather (zero iOS CSS-mask + WebGL compositor bugs!)
+   - Zero external dependencies | DPR up to 3x Retina | Offscreen Auto-Pause
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,9 +14,11 @@
   // Shared 12-second Intermittent Left -> Right Breeze Envelope:
   // Calm stillness -> Gust #1 (L->R) -> Calm pause -> Gust #2 (softer L->R) -> Calm rest
   function computeBreeze(timeSec) {
-    const phase = ((timeSec % 12.0) + 12.0) % 12.0 / 12.0;
-    const g1 = Math.exp(-Math.pow((phase - 0.245) / 0.072, 2.0));
-    const g2 = 0.72 * Math.exp(-Math.pow((phase - 0.685) / 0.068, 2.0));
+    const phase = (((timeSec % 12.0) + 12.0) % 12.0) / 12.0;
+    const d1 = (phase - 0.245) / 0.075;
+    const d2 = (phase - 0.685) / 0.070;
+    const g1 = Math.exp(-(d1 * d1));
+    const g2 = 0.74 * Math.exp(-(d2 * d2));
     return Math.min(1.0, g1 + g2);
   }
 
@@ -57,18 +62,31 @@
     const loc = gl.getAttribLocation(prog, 'a_pos');
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    return prog;
+    return { prog, buf, loc };
   }
 
-  function uploadTexture(gl, unit, img) {
+  function isPOT(n) {
+    return (n & (n - 1)) === 0 && n > 0;
+  }
+
+  function uploadTexture(gl, unit, img, useMipmaps, premultiply) {
     const tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premultiply);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    const pot = isPOT(img.naturalWidth) && isPOT(img.naturalHeight);
+    if (useMipmaps && pot) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    } else {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    }
     return tex;
   }
 
@@ -83,11 +101,8 @@
   }
 
   // ---- 1. Section 01: Per-Pixel GPU Living Amitabha Buddha Shader ----
-  // Every single pixel of amitabha-seamless.webp is reconstructed continuously:
-  // - Intermittent Left -> Right silk cloth ripple + specular fold shading
-  // - Traveling Left -> Right painted cloud & lotus petal breeze wave
-  // - Soft-skinned anatomical micro-motion: compassionate head nod, welcoming right hand (接引印), lotus left hand (托蓮手)
-  // - Volumetric golden head halo rays strictly on halo disc
+  // Uses Power-Of-Two 1024x1024 mipmapped painting + 100% Opaque RGB rig map!
+  // Built-in soft radial edge feather eliminates CSS -webkit-mask-image on iOS WebKit!
   const BUDDHA_FRAG_SRC = `
     precision highp float;
     uniform sampler2D u_img;
@@ -97,8 +112,7 @@
     varying vec2 v_uv;
 
     float gustAt(float t, float xPos) {
-      // Breeze sweeps physically from LEFT (x=0) -> RIGHT (x=1) with 1.15s travel lag
-      // Strict GLSL ES 1.00 safe (d*d instead of pow(negative, 2.0) for 100% iOS/Android GPU compatibility!)
+      // Breeze sweeps physically Left (x=0) -> Right (x=1) with 1.15s travel lag
       float phase = fract((t - xPos * 1.15) / 12.0);
       float d1 = (phase - 0.245) / 0.075;
       float d2 = (phase - 0.685) / 0.070;
@@ -116,37 +130,30 @@
     }
 
     void main() {
-      vec4 rig = texture2D(u_rig, v_uv);
+      vec3 rig = texture2D(u_rig, v_uv).rgb;
       float cloth = rig.r;
       float cloudLotus = rig.g;
       float limb = rig.b;
-      float halo = rig.a;
 
       float gust = gustAt(u_time, v_uv.x);
       vec2 uv = v_uv;
 
       // A. Soft-Skinned Lifelike Body Articulation (Head, Welcoming Right Hand, Lotus Left Hand)
       if (limb > 0.002) {
-        // 1. Buddha's Head (y < 0.28): serene compassionate micro-nod & breath
         if (v_uv.y < 0.285) {
           float headAng = 0.015 * sin(u_time * 0.56) + 0.006 * sin(u_time * 1.12 - 0.7);
           vec2 headPivot = vec2(0.513, 0.262);
           vec2 rotUv = rotateAround(uv, headPivot, -headAng * limb, u_aspect);
           rotUv.y += 0.0014 * sin(u_time * 0.56) * limb;
           uv = rotUv;
-        }
-        // 2. Right Welcoming Hand 接引印 (viewer's left): tender compassionate welcoming sway
-        else if (v_uv.x < 0.41 && v_uv.y > 0.47 && v_uv.y < 0.63) {
+        } else if (v_uv.x < 0.41 && v_uv.y > 0.47 && v_uv.y < 0.63) {
           float rhAng = 0.036 * sin(u_time * 0.64 - 0.6) + 0.020 * gust;
           vec2 rhPivot = vec2(0.326, 0.498);
           vec2 rotUv = rotateAround(uv, rhPivot, -rhAng * limb, u_aspect);
-          // Subtle fingertip living flexibility
           float tip = smoothstep(0.54, 0.60, v_uv.y) * limb;
           rotUv.x -= tip * (0.0022 * gust + 0.0011 * sin(u_time * 1.1 + v_uv.y * 20.0));
           uv = rotUv;
-        }
-        // 3. Left Hand + Handheld Pink Lotus 托蓮手 (viewer's right): gentle breathing lift
-        else if (v_uv.x > 0.47 && v_uv.y > 0.26 && v_uv.y < 0.42) {
+        } else if (v_uv.x > 0.47 && v_uv.y > 0.26 && v_uv.y < 0.42) {
           float lhAng = -0.024 * sin(u_time * 0.64 + 0.35) + 0.012 * gust;
           vec2 lhPivot = vec2(0.614, 0.364);
           vec2 rotUv = rotateAround(uv, lhPivot, -lhAng * limb, u_aspect);
@@ -155,25 +162,24 @@
       }
 
       // B. Traveling Left -> Right Silk Cloth Wave (Saffron Sleeves & Lower Robe Skirt)
-      // Sampling uv.x - dx shifts the painted fabric smoothly TO THE RIGHT (+X)!
       float silkWave = sin(v_uv.y * 17.0 - u_time * 3.0 + v_uv.x * 5.0)
                      + 0.42 * sin(v_uv.y * 29.0 - u_time * 4.5 + v_uv.x * 8.0);
       float clothShiftX = cloth * (
-        gust * (0.0155 + 0.0058 * silkWave)
-        + 0.0014 * sin(v_uv.y * 11.0 - u_time * 1.1)
+        gust * (0.0150 + 0.0055 * silkWave)
+        + 0.0013 * sin(v_uv.y * 11.0 - u_time * 1.1)
       );
-      float clothShiftY = cloth * gust * 0.0024 * cos(v_uv.y * 20.0 - u_time * 3.2);
+      float clothShiftY = cloth * gust * 0.0022 * cos(v_uv.y * 20.0 - u_time * 3.2);
 
       // C. Traveling Left -> Right Painted Clouds + 6 Foot Lotuses + Handheld Lotus Breeze
       float cloudWave = sin(v_uv.x * 9.5 - u_time * 1.65 + v_uv.y * 7.5)
                       + 0.45 * cos(v_uv.y * 15.0 - u_time * 1.20);
       float cloudShiftX = cloudLotus * (
-        gust * (0.0185 + 0.0045 * cloudWave)
-        + 0.0018 * sin(u_time * 0.78 + v_uv.y * 10.0)
+        gust * (0.0180 + 0.0042 * cloudWave)
+        + 0.0016 * sin(u_time * 0.78 + v_uv.y * 10.0)
       );
       float cloudShiftY = cloudLotus * (
-        gust * 0.0030 * sin(v_uv.x * 13.0 - u_time * 2.3)
-        + 0.0016 * cos(u_time * 0.68 + v_uv.x * 11.0)
+        gust * 0.0028 * sin(v_uv.x * 13.0 - u_time * 2.3)
+        + 0.0015 * cos(u_time * 0.68 + v_uv.x * 11.0)
       );
 
       uv.x -= (clothShiftX + cloudShiftX);
@@ -181,34 +187,35 @@
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
 
-      // D. Per-Pixel Specular Silk Fold Illumination (warm golden sheen gliding across billowing cloth folds)
-      float foldSheen = cloth * gust * (0.5 + 0.5 * cos(v_uv.y * 17.0 - u_time * 2.9 + v_uv.x * 5.0));
-      col.rgb += vec3(0.060, 0.044, 0.014) * foldSheen * col.a;
+      // D. Per-Pixel Specular Silk Fold Illumination
+      float foldSheen = cloth * gust * (0.5 + 0.5 * cos(v_uv.y * 17.0 - u_time * 3.0 + v_uv.x * 5.0));
+      col.rgb += vec3(0.055, 0.040, 0.012) * foldSheen * col.a;
 
-      // E. Per-Pixel Volumetric Golden Head Halo Shimmer (strictly on halo disc, never on face)
-      if (halo > 0.005) {
-        vec2 hc = vec2(0.4878, 0.1914);
-        vec2 hd = (v_uv - hc) * u_aspect;
-        float dist = length(hd);
+      // E. Analytic Golden Head Halo Shimmer (pure math, zero alpha-channel dependency!)
+      vec2 hc = vec2(0.4878, 0.1914);
+      vec2 hd = (v_uv - hc) * u_aspect;
+      float hDist = length(hd);
+      float inHalo = smoothstep(0.186, 0.170, hDist) * (1.0 - clamp(limb * 1.8, 0.0, 1.0)) * smoothstep(0.285, 0.235, v_uv.y);
+      if (inHalo > 0.005) {
         float ang = atan(hd.y, hd.x);
         float rays = 0.5 + 0.5 * cos(ang * 12.0 - u_time * 0.18);
-        float rays2 = 0.5 + 0.5 * cos(ang * 7.0 + u_time * 0.11);
         float breathe = 0.55 + 0.45 * sin(u_time * 0.82);
-        float rim = smoothstep(0.14, 0.23, dist) * smoothstep(0.27, 0.22, dist);
-        float glow = halo * (0.055 * breathe * (0.55 + 0.45 * rays * rays2) + 0.095 * rim * breathe);
+        float rim = smoothstep(0.125, 0.168, hDist);
+        float glow = inHalo * (0.045 * breathe * (0.6 + 0.4 * rays) + 0.085 * rim * breathe);
         col.rgb += vec3(1.0, 0.92, 0.66) * glow * col.a;
       }
 
-      // Premultiply alpha for 100% fringe-free compositing on Chrome, Safari & iOS WebKit
-      gl_FragColor = vec4(col.rgb * col.a, col.a);
+      // F. Built-in Soft Radial Edge Feather + strict premultiplied-alpha clamp (0 <= RGB <= A -> ZERO iOS Metal color wrap!)
+      col.rgb = clamp(col.rgb, vec3(0.0), vec3(col.a));
+      vec2 fe = (v_uv - vec2(0.51, 0.45)) / vec2(0.46, 0.49);
+      float edgeMask = 1.0 - smoothstep(0.70, 1.03, length(fe));
+
+      gl_FragColor = vec4(col.rgb * edgeMask, col.a * edgeMask);
     }
   `;
 
   // ---- 2. Section 02: Per-Pixel GPU Living Welcome Lotus Pond Shader ----
-  // Reconstructs every pixel of welcome-lotus-v2de.jpg:
-  // - Elastic pink-gold lotus blossom & stem sway + outer petal flutter
-  // - Buoyant cupped jade lotus leaf sway (synced with rolling crystal dewdrop!)
-  // - TRUE per-pixel optical pond water flow, reflection refraction, stem ripples & sunlit caustics!
+  // Pure authentic real painting (no synthetic dewdrop!) with hardware mipmaps + silky pond water refraction!
   const WELCOME_FRAG_SRC = `
     precision highp float;
     uniform sampler2D u_img;
@@ -217,11 +224,10 @@
     varying vec2 v_uv;
 
     void main() {
-      vec4 rig = texture2D(u_rig, v_uv);
+      vec3 rig = texture2D(u_rig, v_uv).rgb;
       float flower = rig.r;
       float leaf = rig.g;
       float water = rig.b;
-      float mist = rig.a;
 
       vec2 uv = v_uv;
 
@@ -231,27 +237,21 @@
       float flDx = flower * (0.0085 * mainSway + 0.0018 * petalFlutter);
       float flDy = flower * (0.0024 * cos(u_time * 0.68) + 0.0010 * petalFlutter);
 
-      // B. Buoyant Cupped Jade Leaf Counter-Sway (exact period 11.5s synced with crystal dewdrop!)
-      float leafPhase = u_time * (6.2831853 / 11.5);
-      float leafTilt = sin(leafPhase);
-      float lfDx = leaf * 0.0062 * leafTilt;
-      float lfDy = leaf * 0.0038 * sin(leafPhase + 0.5) * (v_uv.x - 0.85) * 4.0;
+      // B. Buoyant Cupped Jade Leaf Counter-Sway
+      float leafPhase = u_time * 0.55;
+      float lfDx = leaf * 0.0062 * sin(leafPhase);
+      float lfDy = leaf * 0.0036 * sin(leafPhase + 0.5) * (v_uv.x - 0.85) * 4.0;
 
-      // C. Morning Background Mist Gentle Drift
-      float mistDx = mist * 0.0032 * sin(u_time * 0.35 + v_uv.y * 8.0);
-
-      // D. TRUE Per-Pixel Optical Pond Water Flow, Reflection Refraction & Stem Concentric Ripples!
+      // C. TRUE Per-Pixel Optical Pond Water Flow, Reflection Refraction & Stem Concentric Ripples
       float wDx = 0.0;
       float wDy = 0.0;
       float caustic = 0.0;
       if (water > 0.003) {
-        // Silky horizontally-elongated Left -> Right flowing pond currents (authentic ink-painting water ripples!)
         float horizWarp = sin(v_uv.y * 36.0 - u_time * 0.65) * 1.25;
         float flow1 = sin(v_uv.x * 10.5 - u_time * 1.55 + horizWarp + v_uv.y * 54.0);
         float flow2 = sin(v_uv.x * 17.0 - u_time * 2.10 - v_uv.y * 92.0);
         float fineRipple = sin(v_uv.y * 135.0 + v_uv.x * 6.0 - u_time * 1.85);
 
-        // Expanding elliptical concentric ripples radiating around lotus stem water entry (0.785, 0.90)
         vec2 stemD = (v_uv - vec2(0.785, 0.895)) * vec2(1.0, 4.8);
         float stemR = length(stemD);
         float ring = sin(stemR * 44.0 - u_time * 2.5) * exp(-stemR * 4.0);
@@ -259,22 +259,19 @@
         wDx = water * (0.0046 * flow1 + 0.0020 * flow2 + 0.0032 * ring);
         wDy = water * (0.0024 * fineRipple + 0.0014 * flow2 + 0.0024 * ring);
 
-        // Delicate silky horizontal sunlit water lines (zero polka-dot interference!)
         float streak = smoothstep(0.55, 0.98, 0.5 + 0.34 * fineRipple + 0.24 * flow1) * (0.45 + 0.55 * smoothstep(0.25, 0.85, v_uv.x));
         float ringGlint = smoothstep(0.55, 0.98, ring) * 0.55;
         caustic = water * (streak * 0.036 + ringGlint * 0.040);
       }
 
-      uv.x -= (flDx + lfDx + mistDx + wDx);
+      uv.x -= (flDx + lfDx + wDx);
       uv.y -= (flDy + lfDy + wDy);
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
-
-      // Add warm luminous water surface specular caustics & faint lotus-petal sunlit glow
       col.rgb += vec3(0.96, 0.99, 0.96) * caustic;
-      col.rgb += vec3(0.022, 0.015, 0.010) * flower * (0.5 + 0.5 * sin(u_time * 0.9));
+      col.rgb += vec3(0.020, 0.014, 0.009) * flower * (0.5 + 0.5 * sin(u_time * 0.9));
 
-      gl_FragColor = col;
+      gl_FragColor = vec4(col.rgb, 1.0);
     }
   `;
 
@@ -284,12 +281,13 @@
       alpha: opts.alpha !== false,
       antialias: true,
       premultipliedAlpha: opts.premultiplied !== false,
+      preserveDrawingBuffer: false,
       powerPreference: 'default',
     }) || canvas.getContext('experimental-webgl', { alpha: opts.alpha !== false });
     if (!gl) return null;
 
-    const prog = createProgram(gl, fragSrc);
-    if (!prog) return null;
+    const pInfo = createProgram(gl, fragSrc);
+    if (!pInfo) return null;
 
     let visible = true;
     let running = false;
@@ -297,53 +295,65 @@
 
     Promise.all([loadImg(imgSrc), loadImg(rigSrc)])
       .then(([img, rig]) => {
-        gl.useProgram(prog);
-        uploadTexture(gl, 0, img);
-        uploadTexture(gl, 1, rig);
-        gl.uniform1i(gl.getUniformLocation(prog, 'u_img'), 0);
-        gl.uniform1i(gl.getUniformLocation(prog, 'u_rig'), 1);
+        gl.useProgram(pInfo.prog);
+        const tex0 = uploadTexture(gl, 0, img, true, !!opts.premultiplyImg);
+        const tex1 = uploadTexture(gl, 1, rig, false, false);
+        gl.uniform1i(gl.getUniformLocation(pInfo.prog, 'u_img'), 0);
+        gl.uniform1i(gl.getUniformLocation(pInfo.prog, 'u_rig'), 1);
 
-        const uTime = gl.getUniformLocation(prog, 'u_time');
-        const uAspect = gl.getUniformLocation(prog, 'u_aspect');
+        const uTime = gl.getUniformLocation(pInfo.prog, 'u_time');
+        const uAspect = gl.getUniformLocation(pInfo.prog, 'u_aspect');
 
-        function resize() {
-          const rect = canvas.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const cw = Math.max(2, Math.round(rect.width * dpr));
-          const ch = Math.max(2, Math.round(rect.height * dpr));
-          if (canvas.width !== cw || canvas.height !== ch) {
-            canvas.width = cw;
-            canvas.height = ch;
-            gl.viewport(0, 0, cw, ch);
-          }
-          if (uAspect) {
-            const asp = img.naturalWidth / Math.max(1, img.naturalHeight);
-            gl.uniform2f(uAspect, asp, 1.0);
-          }
-        }
-
-        resize();
-        window.addEventListener('resize', resize, { passive: true });
-        if (typeof ResizeObserver !== 'undefined') {
-          new ResizeObserver(resize).observe(canvas);
-        }
-
-        // Mark stage active so fallback <img> steps smoothly behind canvas
-        canvas.classList.add('r5-gl-ready');
-        if (opts.onReady) opts.onReady();
-
-        function render(ts) {
-          requestAnimationFrame(render);
-          if (!visible || document.hidden) return;
-          if (!startTs) startTs = ts;
-          const elapsed = (ts - startTs) * 0.001;
-          gl.useProgram(prog);
+        function drawFrame(elapsed) {
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.useProgram(pInfo.prog);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, tex0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, tex1);
+          gl.bindBuffer(gl.ARRAY_BUFFER, pInfo.buf);
+          gl.enableVertexAttribArray(pInfo.loc);
+          gl.vertexAttribPointer(pInfo.loc, 2, gl.FLOAT, false, 0, 0);
           gl.uniform1f(uTime, elapsed);
+          if (uAspect) {
+            gl.uniform2f(uAspect, opts.aspect || (img.naturalWidth / Math.max(1, img.naturalHeight)), 1.0);
+          }
           if (opts.alpha !== false) {
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
           }
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          // Full native Retina up to 3x on iPhone Pro for silky zero-alias lines!
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const cw = Math.max(2, Math.round(rect.width * dpr));
+          const ch = Math.max(2, Math.round(rect.height * dpr));
+          if (canvas.width !== cw || canvas.height !== ch) {
+            canvas.width = cw;
+            canvas.height = ch;
+            drawFrame(startTs ? (performance.now() - startTs) * 0.001 : 0);
+          }
+        }
+
+        resize();
+        // Always draw Frame 0 BEFORE revealing canvas & hiding static fallback!
+        drawFrame(0);
+        canvas.classList.add('r5-gl-ready');
+        if (opts.onReady) opts.onReady();
+
+        window.addEventListener('resize', resize, { passive: true });
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resize).observe(canvas);
+        }
+
+        function render(ts) {
+          requestAnimationFrame(render);
+          if (!visible || document.hidden) return;
+          if (!startTs) startTs = ts;
+          drawFrame((ts - startTs) * 0.001);
         }
 
         running = true;
@@ -354,16 +364,12 @@
       });
 
     return {
-      setVisible(v) {
-        visible = !!v;
-      },
-      isRunning() {
-        return running;
-      },
+      setVisible(v) { visible = !!v; },
+      isRunning() { return running; },
     };
   }
 
-  // ---- 3. Section 01: Breeze-Synchronized Golden Buddha-Light Motes Canvas ----
+  // ---- 3. Section 01: Breeze-Synchronized Golden Buddha-Light Motes ----
   function initHeroMotes(canvas, heroEl) {
     if (!canvas || !heroEl || REDUCED_MOTION) return null;
     const ctx = canvas.getContext('2d');
@@ -371,7 +377,7 @@
     let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
 
     const motes = Array.from({ length: 28 }, (_, i) => ({
-      x: 0.25 + Math.random() * 0.72,
+      x: 0.22 + Math.random() * 0.74,
       y: 0.06 + Math.random() * 0.88,
       r: 1.1 + Math.random() * 2.1,
       vy: -(0.000042 + Math.random() * 0.000058),
@@ -397,23 +403,15 @@
       requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
       if (!startTs) startTs = ts;
-      const tSec = (ts - startTs) * 0.001;
-      const gust = computeBreeze(tSec);
+      const gust = computeBreeze((ts - startTs) * 0.001);
 
       ctx.clearRect(0, 0, cw, ch);
       for (let i = 0; i < motes.length; i++) {
         const p = motes[i];
-        // During Left->Right breeze gusts, golden motes drift gently rightward; during pauses, float calmly upward!
         p.y += p.vy * 16;
         p.x += (p.vxBase + gust * 0.00026) * 16 + Math.sin(ts * 0.00055 + p.phase) * 0.000022;
-        if (p.y < -0.04) {
-          p.y = 1.03;
-          p.x = 0.20 + Math.random() * 0.72;
-        }
-        if (p.x > 1.04) {
-          p.x = 0.16 + Math.random() * 0.18;
-          p.y = 0.12 + Math.random() * 0.80;
-        }
+        if (p.y < -0.04) { p.y = 1.03; p.x = 0.20 + Math.random() * 0.72; }
+        if (p.x > 1.04)  { p.x = 0.16 + Math.random() * 0.18; p.y = 0.12 + Math.random() * 0.80; }
         const twinkle = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(ts * p.speed + p.phase));
         const edgeFade = Math.min(1, Math.min(p.y * 5, (1 - p.y) * 5, p.x * 5, (1 - p.x) * 5));
         const alpha = twinkle * edgeFade * (0.50 + 0.16 * gust);
@@ -433,19 +431,19 @@
     return { setVisible(v) { visible = !!v; } };
   }
 
-  // ---- 4. Section 05: Pure Land Graceful White Cranes / Birds (白鶴飛鳥掠空) ----
-  // Articulated 2-segment Bezier wing kinematics gliding Left -> Right across upper sky strip
-  function initPureLandBirds(canvas, sectionEl) {
+  // ---- 4. Section 05: Poetic Song-Dynasty Ink-Wash Mist & Distant Soaring Cranes (遠嵐飛鴻 · 水墨留白) ----
+  // Soft watercolor morning mist drifting gently + ultra-refined distant ink-wash crane pair (never cartoonish!)
+  function initPureLandMistAndCranes(canvas, sectionEl) {
     if (!canvas || !sectionEl || REDUCED_MOTION) return null;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
 
-    // 3 serene Pure Land white cranes in staggered V-formation (cycle 22s: graceful Left->Right glide + serene sky rest)
-    const birds = [
-      { offset: 0.00, yFrac: 0.46, scale: 1.38, flapFreq: 2.35, phase: 0.0, alpha: 0.58 },
-      { offset: 0.055, yFrac: 0.66, scale: 1.12, flapFreq: 2.55, phase: 1.4, alpha: 0.48 },
-      { offset: 0.105, yFrac: 0.32, scale: 0.96, flapFreq: 2.72, phase: 2.8, alpha: 0.40 },
+    // Distant serene crane trio in classical Song-Dynasty scroll proportion (graceful watercolor ink-wash)
+    const cranes = [
+      { offset: 0.00,  yFrac: 0.42, scale: 1.08, flapFreq: 1.48, phase: 0.0, alpha: 0.56 },
+      { offset: 0.065, yFrac: 0.62, scale: 0.80, flapFreq: 1.64, phase: 1.9, alpha: 0.42 },
+      { offset: 0.135, yFrac: 0.28, scale: 0.62, flapFreq: 1.80, phase: 3.5, alpha: 0.30 },
     ];
 
     function resize() {
@@ -460,69 +458,117 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    function drawCrane(x, y, s, flap, alpha) {
+    function drawInkMist(tSec) {
+      // Soft drifting pale-gold & warm-ink Song-Dynasty distant mist ribbons (宋畫遠嵐淡雲)
+      const drift1 = Math.sin(tSec * 0.15) * cw * 0.06;
+      const drift2 = Math.cos(tSec * 0.11 + 1.1) * cw * 0.05;
+
+      const g1 = ctx.createRadialGradient(cw * 0.64 + drift1, ch * 0.52, 4, cw * 0.64 + drift1, ch * 0.52, cw * 0.34);
+      g1.addColorStop(0, 'rgba(238, 206, 152, 0.26)');
+      g1.addColorStop(0.55, 'rgba(244, 224, 186, 0.12)');
+      g1.addColorStop(1, 'rgba(252, 248, 241, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const g2 = ctx.createRadialGradient(cw * 0.32 + drift2, ch * 0.44, 4, cw * 0.32 + drift2, ch * 0.44, cw * 0.28);
+      g2.addColorStop(0, 'rgba(222, 194, 154, 0.18)');
+      g2.addColorStop(1, 'rgba(252, 248, 241, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Gossamer translucent scroll-cloud wisps gliding horizontally
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 251, 242, 0.34)';
+      const wX = ((tSec * 7.5) % (cw + 220)) - 110;
+      ctx.beginPath();
+      ctx.ellipse(wX, ch * 0.68, 92, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawInkCrane(x, y, s, flap, alpha) {
+      // Museum-grade Song-Dynasty dry-brush ink crane:
+      // Graceful S-curved neck, delicate red-gold crown, tapered watercolor wings, trailing slender legs
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(s, s);
-      ctx.strokeStyle = `rgba(166, 124, 72, ${alpha})`;
-      ctx.fillStyle = `rgba(182, 142, 88, ${alpha * 0.52})`;
-      ctx.lineWidth = 1.55;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      ctx.shadowColor = `rgba(138, 102, 60, ${alpha * 0.55})`;
+      ctx.shadowBlur = 3.2;
 
-      // Graceful crane neck & trailing legs silhouette
-      ctx.beginPath();
-      ctx.moveTo(-14, 1.5);
-      ctx.quadraticCurveTo(-2, -1.2, 13, -0.5);
-      ctx.lineTo(18, -1.2);
-      ctx.stroke();
+      const wingLift = -14.5 * flap;
+      const tipLag = -20.5 * Math.sin(Math.asin(Math.max(-1, Math.min(1, flap))) - 0.48);
 
-      // Articulated near wing (inner shoulder + outer primary feathers lagging smoothly behind!)
-      const innerY = -10.5 * flap - 2.0;
-      const tipY = -18.5 * Math.sin(Math.asin(Math.max(-1, Math.min(1, flap))) - 0.38) - 1.5;
+      // Far wing (pale ink wash receding into mist)
+      ctx.fillStyle = `rgba(148, 114, 72, ${alpha * 0.48})`;
       ctx.beginPath();
-      ctx.moveTo(2, -0.6);
-      ctx.quadraticCurveTo(-3, innerY, -13, tipY);
-      ctx.quadraticCurveTo(-5, innerY * 0.55 + 2.2, -3, 0.8);
+      ctx.moveTo(4, -0.8);
+      ctx.bezierCurveTo(1, wingLift * 0.66 - 4.2, -6, tipLag * 0.78 - 3.2, -16, tipLag * 0.76 - 1.2);
+      ctx.bezierCurveTo(-8, wingLift * 0.28 - 1.0, -2, 0.5, 4, -0.8);
+      ctx.fill();
+
+      // Slender curved crane body + S-neck + delicate beak + trailing legs (長頸舒展 · 長足後曳)
+      ctx.fillStyle = `rgba(118, 84, 48, ${alpha * 0.94})`;
+      ctx.beginPath();
+      ctx.moveTo(22.5, -2.0); // fine beak tip
+      ctx.quadraticCurveTo(15.5, -2.6, 11.0, -1.8); // head -> S-neck crest
+      ctx.quadraticCurveTo(6.5, -0.6, 2.5, -1.4);   // graceful neck curve into chest
+      ctx.quadraticCurveTo(-4.0, -1.6, -11.5, 0.5); // torso -> tail plume
+      ctx.lineTo(-22.0, 2.3);                       // trailing slender legs
+      ctx.lineTo(-10.5, 1.7);
+      ctx.quadraticCurveTo(-2.5, 1.5, 4.5, 0.3);
+      ctx.quadraticCurveTo(11.5, -0.6, 22.5, -2.0);
+      ctx.fill();
+
+      // Subtle classical red-gold crown dot (丹頂微點)
+      ctx.fillStyle = `rgba(186, 86, 56, ${alpha * 0.85})`;
+      ctx.beginPath();
+      ctx.arc(16.6, -2.1, 0.95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Near primary wing (ink-wash gradient from warm umber shoulder to translucent feathered primary tips)
+      const wg = ctx.createLinearGradient(3, 0, -19, tipLag);
+      wg.addColorStop(0, `rgba(116, 82, 46, ${alpha * 0.96})`);
+      wg.addColorStop(0.58, `rgba(146, 112, 70, ${alpha * 0.72})`);
+      wg.addColorStop(1, `rgba(176, 144, 102, ${alpha * 0.24})`);
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(3.5, -0.5);
+      ctx.bezierCurveTo(-1.0, wingLift * 0.96 - 2.6, -9.0, tipLag * 0.96 - 1.6, -19.5, tipLag * 0.90 + 0.8);
+      ctx.bezierCurveTo(-11.5, wingLift * 0.44 + 1.9, -4.5, 1.3, -3.5, 0.9);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
-
-      // Far wing (slightly elevated & softer behind body)
-      const farInnerY = -8.5 * flap - 3.5;
-      const farTipY = tipY * 0.82 - 2.5;
-      ctx.globalAlpha = 0.65;
-      ctx.beginPath();
-      ctx.moveTo(4, -1.0);
-      ctx.quadraticCurveTo(0, farInnerY, -9, farTipY);
-      ctx.stroke();
 
       ctx.restore();
     }
+
+    function renderAt(tSec) {
+      const cycle = 24.0;
+      ctx.clearRect(0, 0, cw, ch);
+      drawInkMist(tSec);
+
+      for (let i = 0; i < cranes.length; i++) {
+        const b = cranes[i];
+        const rawP = (((tSec / cycle - b.offset) % 1.0) + 1.0) % 1.0;
+        if (rawP > 0.78) continue;
+        const p = rawP / 0.78;
+        const x = -38 + p * (cw + 76);
+        const y = ch * b.yFrac + Math.sin(tSec * 0.72 + b.phase) * 4.2 - Math.sin(p * Math.PI) * 9.0;
+        // Long tranquil soaring glides punctuated by unhurried soft wingbeats
+        const glideEnvelope = 0.26 + 0.74 * Math.pow(0.5 + 0.5 * Math.sin(tSec * 0.42 + b.phase), 1.45);
+        const flap = Math.sin(tSec * b.flapFreq + b.phase) * glideEnvelope;
+        const edgeFade = Math.min(1.0, Math.min(p * 6.0, (1.0 - p) * 6.0));
+        drawInkCrane(x, y, b.scale, flap, b.alpha * edgeFade);
+      }
+    }
+
+    // Draw initial serene frame immediately so cranes + morning mist are ready even before scroll
+    renderAt(11.2);
 
     function tick(ts) {
       requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
       if (!startTs) startTs = ts;
-      const tSec = (ts - startTs) * 0.001;
-      const cycle = 24.0;
-
-      ctx.clearRect(0, 0, cw, ch);
-      for (let i = 0; i < birds.length; i++) {
-        const b = birds[i];
-        // Active flight window occupies 72% of cycle, remaining 28% is peaceful sky pause
-        const rawP = ((tSec / cycle - b.offset) % 1.0 + 1.0) % 1.0;
-        if (rawP > 0.78) continue;
-        const p = rawP / 0.78;
-        const x = -40 + p * (cw + 80);
-        const glideBob = Math.sin(tSec * 1.1 + b.phase) * 5.0 - Math.sin(p * Math.PI) * 8.0;
-        const y = ch * b.yFrac + glideBob;
-        // Alternate gentle wingbeats with brief serene soaring glide
-        const glideMask = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 0.65 + b.phase));
-        const flap = Math.sin(tSec * b.flapFreq + b.phase) * glideMask;
-        const edgeFade = Math.min(1.0, Math.min(p * 8.0, (1.0 - p) * 8.0));
-        drawCrane(x, y, b.scale, flap, b.alpha * edgeFade);
-      }
+      renderAt((ts - startTs) * 0.001 + 11.2);
     }
     requestAnimationFrame(tick);
     return { setVisible(v) { visible = !!v; } };
@@ -530,7 +576,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212h';
+    const cacheTag = window.R5_ANIM_VER || '20261212k';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
@@ -545,13 +591,17 @@
 
     const buddhaStage = createWebGLStage(
       buddhaCanvas,
-      '../assets/amitabha-seamless.webp',
-      '../assets/r5-anim/buddha-rigmap.png?v=' + cacheTag,
+      '../assets/r5-anim/buddha-pot.webp?v=' + cacheTag,
+      '../assets/r5-anim/buddha-rig-rgb.png?v=' + cacheTag,
       BUDDHA_FRAG_SRC,
       {
         alpha: true,
         premultiplied: true,
+        premultiplyImg: true,
+        aspect: 900 / 1204,
         onReady: () => {
+          const masked = document.querySelector('.r5-buddha-masked');
+          if (masked) masked.classList.add('r5-gl-active');
           const fallback = document.querySelector('.r5-buddha-masked > .v2de-buddha-img');
           if (fallback) fallback.style.visibility = 'hidden';
         },
@@ -560,16 +610,15 @@
 
     const welcomeStage = createWebGLStage(
       welcomeCanvas,
-      '../assets/welcome-lotus-v2de.jpg',
-      '../assets/r5-anim/welcome-rigmap.png?v=' + cacheTag,
+      '../assets/r5-anim/welcome-pot.jpg?v=' + cacheTag,
+      '../assets/r5-anim/welcome-rig-rgb.png?v=' + cacheTag,
       WELCOME_FRAG_SRC,
-      { alpha: false }
+      { alpha: false, aspect: 16 / 9 }
     );
 
     const heroMotes = initHeroMotes(motesCanvas, heroEl);
-    const birdsEngine = initPureLandBirds(birdsCanvas, highlightsEl);
+    const birdsEngine = initPureLandMistAndCranes(birdsCanvas, highlightsEl);
 
-    // Offscreen & background-tab auto-pause (0% idle GPU/CPU!)
     const controlled = [
       { el: heroEl, engines: [buddhaStage, heroMotes] },
       { el: welcomeEl, engines: [welcomeStage] },
