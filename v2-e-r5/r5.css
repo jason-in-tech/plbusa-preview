@@ -1,0 +1,668 @@
+/* ==========================================================================
+   Round 5 — Version E Homepage Structure & Hero Polish
+   Extends ../v2-e/theme-e.css without altering Version E palette, typography,
+   header, finalized Soft Warm Gold footer, or inner pages.
+   ========================================================================== */
+
+/* ---- 01. Hero Section: Seamless Full-Width Cloud Extension + Gentle One-Shot Animation ---- */
+body.v2-e.v2-e-r5 .hero-v2de {
+  position: relative;
+  overflow: hidden;
+  background-color: #FCF8F1;
+  background-image:
+    linear-gradient(180deg, rgba(252, 248, 241, 0.72) 0%, rgba(252, 248, 241, 0.08) 18%, rgba(252, 248, 241, 0.06) 76%, rgba(252, 248, 241, 0.96) 100%),
+    linear-gradient(90deg, rgba(252, 248, 241, 0.86) 0%, rgba(252, 248, 241, 0.50) 36%, rgba(252, 248, 241, 0.04) 66%, rgba(252, 248, 241, 0.14) 100%),
+    url('../assets/hero-clouds-v2e-r5.jpg');
+  background-position: center center;
+  background-size: cover;
+  border-bottom: 1px solid #EFE4D4;
+}
+
+/* Soft ambient cloud veil that gently emerges once and rests still */
+.r5-cloud-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 48% 58% at 72% 48%, rgba(255, 232, 198, 0.34) 0%, rgba(255, 241, 222, 0.14) 48%, rgba(252, 248, 241, 0) 76%),
+    radial-gradient(ellipse 56% 42% at 64% 86%, rgba(252, 248, 241, 0.82) 0%, rgba(252, 248, 241, 0) 72%);
+  animation: r5CloudReveal 2.2s ease-out both;
+}
+
+@keyframes r5CloudReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Soft translucent lotus bloom ornaments tucked gracefully into background rims */
+.r5-lotus-ornament {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform-origin: center bottom;
+}
+
+.r5-lotus-left {
+  left: max(12px, 3vw);
+  bottom: 14px;
+  width: clamp(110px, 12vw, 175px);
+  color: #E7B27B;
+  animation: r5LotusBloom 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.r5-lotus-right {
+  right: max(8px, 2vw);
+  bottom: 84px;
+  width: clamp(92px, 9.5vw, 146px);
+  color: #E4A66D;
+  animation: r5LotusBloom 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+.r5-lotus-ornament .petal-outer-l {
+  transform-origin: 60px 66px;
+  animation: r5PetalOpenL 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+.r5-lotus-ornament .petal-outer-r {
+  transform-origin: 60px 66px;
+  animation: r5PetalOpenR 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+@keyframes r5LotusBloom {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.86);
+  }
+  100% {
+    opacity: 0.34;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes r5PetalOpenL {
+  0% { transform: rotate(12deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes r5PetalOpenR {
+  0% { transform: rotate(-12deg); }
+  100% { transform: rotate(0deg); }
+}
+
+body.v2-e.v2-e-r5 .hero-v2de .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Extra-silky perimeter feather on Buddha cloud pedestal without altering the sacred figure */
+body.v2-e.v2-e-r5 .v2de-buddha-wrap {
+  position: relative;
+}
+
+body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -6% -12% -4% -12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 62% 58% at 52% 46%, rgba(255, 236, 206, 0.46) 0%, rgba(254, 243, 226, 0.16) 54%, rgba(252, 248, 241, 0) 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.v2-e.v2-e-r5 .v2de-buddha-img {
+  position: relative;
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
+  mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5-cloud-mist,
+  .r5-lotus-ornament,
+  .r5-lotus-ornament .petal-outer-l,
+  .r5-lotus-ornament .petal-outer-r {
+    animation: none !important;
+    transform: none !important;
+  }
+  .r5-cloud-mist {
+    opacity: 1;
+  }
+  .r5-lotus-ornament {
+    opacity: 0.30;
+  }
+}
+
+/* ---- 02. Welcome + Pure Land Tradition (Merged, Zero Duplicate Opening Hours) ---- */
+.r5-welcome-band {
+  position: relative;
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0.96) 52%, rgba(255, 255, 255, 0.42) 78%, rgba(255, 255, 255, 0.08) 100%),
+    url('../assets/welcome-lotus-v2de.jpg');
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border-bottom: 1px solid #EFE6D8;
+  padding: 50px 0 54px;
+}
+
+.r5-welcome-inner {
+  max-width: 660px;
+}
+
+.r5-welcome-inner h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2.3vw, 1.95rem);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.07em;
+  margin: 0 0 14px;
+}
+
+.r5-welcome-desc {
+  margin: 0 0 18px;
+  color: var(--ink-body);
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+
+.r5-welcome-quote {
+  margin: 0 0 22px;
+  padding: 12px 18px;
+  border-left: 3px solid var(--wisteria);
+  background: rgba(251, 245, 235, 0.78);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  color: var(--ink);
+  line-height: 1.85;
+}
+
+.r5-welcome-quote cite {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+/* ---- Shared R5 Section Spacing & Header ---- */
+.r5-section {
+  padding: 60px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.r5-section-alt {
+  background: var(--bg-warm);
+}
+
+.r5-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+}
+
+.r5-sec-head .sec-kicker {
+  margin-bottom: 6px;
+}
+
+.r5-sec-head .sec-title {
+  margin: 0;
+}
+
+.r5-sec-sub {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+}
+
+.r5-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #E4BA8A;
+  background: #FFFDF9;
+  color: var(--wisteria-deep);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.r5-more-link:hover {
+  background: #FDF3E6;
+  border-color: var(--wisteria);
+}
+
+/* ---- 03. Upcoming Events & Dharma Services (Above Regular Practice) ---- */
+.r5-upcoming-section[hidden] {
+  display: none !important;
+}
+
+.r5-event-card {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 32px 38px;
+  align-items: center;
+  padding: 28px 32px;
+  background: #FFFDF9;
+  border: 1px solid #E9CEAB;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px rgba(130, 82, 34, 0.06);
+}
+
+.r5-poster-trigger {
+  display: block;
+  padding: 10px;
+  background: #FBF6EE;
+  border: 1px solid #EAD9C2;
+  border-radius: 8px;
+  cursor: zoom-in;
+  text-align: center;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.r5-poster-trigger:hover {
+  border-color: var(--wisteria);
+  transform: translateY(-2px);
+}
+
+.r5-poster-trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  object-fit: contain;
+  border-radius: 4px;
+  margin: 0 auto;
+}
+
+.r5-poster-hint {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.r5-event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FDF0DE;
+  border: 1px solid #E9C18D;
+  color: #A64D12;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.r5-event-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 18px;
+  line-height: 1.38;
+}
+
+.r5-event-meta {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.r5-event-meta li {
+  display: grid;
+  grid-template-columns: minmax(5.5em, auto) 1fr;
+  gap: 4px 10px;
+  align-items: baseline;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink-body);
+}
+
+.r5-event-meta strong {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.r5-event-meta a {
+  color: #A64E14;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(166, 78, 20, 0.35);
+}
+
+.r5-event-meta a:hover {
+  color: #7E380B;
+  border-bottom-color: #7E380B;
+}
+
+.r5-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+/* ---- 04. Regular Practice Schedule (4 Independent Items) ---- */
+.r5-practice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.r5-practice-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 26px;
+  background: #FFFDF9;
+  border: 1px solid #E8D7C0;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.r5-practice-card:hover {
+  border-color: var(--wisteria);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(130, 82, 34, 0.08);
+}
+
+.r5-practice-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.r5-practice-ico {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #FDF2E2;
+  border: 1px solid #ECCAA0;
+  color: var(--wisteria);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.r5-practice-ico svg {
+  width: 22px;
+  height: 22px;
+}
+
+.r5-practice-kicker {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  margin-bottom: 3px;
+}
+
+.r5-practice-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.r5-practice-time {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+.r5-practice-note {
+  margin: 0 0 16px;
+  font-size: 0.93rem;
+  color: var(--ink-muted);
+  line-height: 1.68;
+}
+
+.r5-practice-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--wisteria-deep);
+}
+
+/* ---- 05. Activity Highlights Photo Carousel (Real Photos, Uncropped, Accessible) ---- */
+.r5-carousel-shell {
+  position: relative;
+}
+
+.r5-carousel-viewport {
+  overflow: hidden;
+  border-radius: 10px;
+  touch-action: pan-y;
+}
+
+.r5-carousel-track {
+  display: flex;
+  gap: 18px;
+  transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.r5-carousel-slide {
+  flex: 0 0 calc((100% - 36px) / 3);
+  min-width: 0;
+  margin: 0;
+  background: #FFFDF9;
+  border: 1px solid #E9DAC6;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.r5-carousel-photo-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #F6EFE3;
+  cursor: zoom-in;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.r5-carousel-photo-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.3s ease;
+}
+
+.r5-carousel-photo-btn:hover img {
+  transform: scale(1.02);
+}
+
+.r5-carousel-cap {
+  padding: 12px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.r5-carousel-date {
+  font-size: 0.80rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.r5-carousel-title {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.48;
+}
+
+.r5-carousel-controls {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.r5-carousel-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.r5-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #DFB889;
+  background: #FFFDF9;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.r5-ctrl-btn:hover {
+  background: #FDF2E2;
+  border-color: var(--wisteria);
+}
+
+.r5-ctrl-arrow {
+  width: 40px;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.r5-carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.r5-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #DFC8AA;
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.r5-dot.active {
+  width: 24px;
+  background: var(--wisteria);
+}
+
+.r5-carousel-status {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5-carousel-track {
+    transition: none;
+  }
+}
+
+/* ---- Responsive Breakpoints ---- */
+@media (max-width: 960px) {
+  .r5-event-card {
+    grid-template-columns: 260px 1fr;
+    gap: 24px;
+    padding: 22px 24px;
+  }
+
+  .r5-carousel-slide {
+    flex: 0 0 calc((100% - 18px) / 2);
+  }
+}
+
+@media (max-width: 780px) {
+  .r5-welcome-band {
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.90) 68%, rgba(255, 255, 255, 0.72) 100%),
+      url('../assets/welcome-lotus-v2de.jpg');
+    background-position: right bottom;
+    padding: 36px 0 38px;
+  }
+
+  .r5-section {
+    padding: 42px 0;
+  }
+
+  .r5-event-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .r5-poster-trigger img {
+    max-height: 460px;
+  }
+
+  .r5-practice-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .r5-practice-card {
+    padding: 20px;
+  }
+
+  .r5-carousel-slide {
+    flex: 0 0 100%;
+  }
+
+  .r5-lotus-left {
+    width: 90px;
+    bottom: 8px;
+  }
+
+  .r5-lotus-right {
+    display: none;
+  }
+}
