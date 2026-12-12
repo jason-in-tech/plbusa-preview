@@ -129,36 +129,45 @@
       return pivot + r / asp;
     }
 
-    vec2 applyLotusBloom(vec2 uv, vec2 baseUv, vec2 center, vec2 calyx, vec2 rad, float t, float delay, float dur, float phase, float gust, float mask) {
+    vec2 cloudDriftAt(vec2 pos, float t) {
+      // Calm, slow, low-frequency coherent cloud swell (zero high-frequency petal shear/tearing!)
+      float swellX = 0.0042 * sin(t * 0.42 - pos.x * 2.1 + pos.y * 1.4)
+                   + 0.0018 * sin(t * 0.68 + pos.y * 2.8);
+      float swellY = 0.0015 * cos(t * 0.36 + pos.x * 2.4)
+                   + 0.0007 * sin(t * 0.58 - pos.x * 1.8);
+      return vec2(swellX, swellY);
+    }
+
+    vec2 applyLotusBloom(vec2 uv, vec2 baseUv, vec2 localCloud, vec2 center, vec2 calyx, vec2 rad, float t, float delay, float dur, float phase, float gust, float mask) {
       vec2 rel = (baseUv - center) / rad;
       float r2 = dot(rel, rel);
       if (r2 >= 1.44 || mask < 0.005) return uv;
       float w = smoothstep(1.20, 0.22, sqrt(r2)) * mask;
 
+      // Replace local pixel-shearing cloud offset with coherent calyx cloud offset across the lotus petals -> ZERO petal tearing!
+      vec2 calyxCloud = cloudDriftAt(calyx, t) * mask;
+      vec2 outUv = uv + (localCloud - calyxCloud) * w;
+
       float raw = clamp((t - delay) / dur, 0.0, 1.0);
       float openP = 1.0 - pow(1.0 - raw, 3.0);
       float furl = 1.0 - openP;
 
-      vec2 outUv = uv;
       // 1. Slow graceful petal-unfolding bloom when page first opens (bud -> full bloom over ~4.8s)
       if (furl > 0.001) {
         vec2 dc = outUv - calyx;
-        // Horizontal furling inward toward calyx + vertical bud rise
-        vec2 furled = calyx + vec2(dc.x * (1.0 + 0.62 * furl), dc.y * (1.0 + 0.16 * furl) - 0.011 * furl);
-        // Outer left/right petals cup gently inward when furled, unfolding outward as furl -> 0
+        vec2 furled = calyx + vec2(dc.x * (1.0 + 0.56 * furl), dc.y * (1.0 + 0.14 * furl) - 0.010 * furl);
         float sideAmt = clamp(abs(dc.x) / max(0.01, rad.x), 0.0, 1.0);
-        float curlAng = (dc.x < 0.0 ? 1.0 : -1.0) * 0.24 * furl * sideAmt;
+        float curlAng = (dc.x < 0.0 ? 1.0 : -1.0) * 0.22 * furl * sideAmt;
         furled = rotateAround(furled, calyx, curlAng, u_aspect);
         outUv = mix(outUv, furled, w);
       }
 
-      // 2. Continuous gentle sway atop the drifting auspicious clouds after opening
-      float swayAng = (0.25 + 0.75 * openP) * (
-        0.036 * sin(t * 0.86 + phase)
-        + 0.022 * gust * sin(t * 1.65 + phase * 1.3)
+      // 2. Smooth coherent pendulum sway around calyx (zero intra-petal shear!)
+      float swayAng = (0.28 + 0.72 * openP) * (
+        0.034 * sin(t * 0.78 + phase)
+        + 0.018 * gust * sin(t * 1.45 + phase * 1.3)
       );
-      vec2 swayed = rotateAround(outUv, calyx, -swayAng * w, u_aspect);
-      return swayed;
+      return rotateAround(outUv, calyx, -swayAng * w, u_aspect);
     }
 
     void main() {
@@ -172,37 +181,27 @@
       // Sacred Anatomy & Robe Invariant:
       // Head, face, body, BOTH hands, ALL fingers, AND entire saffron robe have ZERO animation (100% still!)
 
-      // A. Auspicious Foot Clouds & Foot Lotuses Drift (pure painted cloud sea beneath Amitabha)
-      float cloudWave = sin(v_uv.x * 9.0 - u_time * 1.35 + v_uv.y * 7.0)
-                      + 0.45 * cos(v_uv.y * 14.0 - u_time * 1.05);
-      float cloudShiftX = cloudLotus * (
-        gust * (0.0135 + 0.0032 * cloudWave)
-        + 0.0042 * sin(u_time * 0.72 + v_uv.y * 8.5)
-      );
-      float cloudShiftY = cloudLotus * (
-        gust * 0.0022 * sin(v_uv.x * 12.0 - u_time * 1.9)
-        + 0.0020 * cos(u_time * 0.64 + v_uv.x * 10.0)
-      );
-      uv.x -= cloudShiftX;
-      uv.y -= cloudShiftY;
+      // A. Calm, Slow, Coherent Auspicious Cloud Drift beneath Amitabha (weakened & slowed for zero tearing!)
+      vec2 localCloud = cloudDriftAt(v_uv, u_time) * cloudLotus;
+      uv -= localCloud;
 
-      // B. Slow Opening Bloom of Foot Lotuses on Page Open -> Continuous Sway with Auspicious Clouds
+      // B. Slow Opening Bloom of Foot Lotuses on Page Open -> Tear-Free Continuous Sway with Auspicious Clouds
       if (v_uv.y > 0.74 && cloudLotus > 0.005) {
         // Crimson main lotus (left-front)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.340, 0.885), vec2(0.340, 0.918), vec2(0.128, 0.058), u_time, 0.25, 4.8, 0.0, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.340, 0.885), vec2(0.340, 0.918), vec2(0.128, 0.058), u_time, 0.25, 4.8, 0.0, gust, cloudLotus);
         // Violet main lotus (center-front)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.558, 0.954), vec2(0.560, 0.974), vec2(0.106, 0.052), u_time, 0.55, 5.0, 1.4, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.558, 0.954), vec2(0.560, 0.974), vec2(0.106, 0.052), u_time, 0.55, 5.0, 1.4, gust, cloudLotus);
         // Pink lotus (far-right)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.932, 0.942), vec2(0.932, 0.962), vec2(0.068, 0.052), u_time, 0.85, 4.8, 2.7, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.932, 0.942), vec2(0.932, 0.962), vec2(0.068, 0.052), u_time, 0.85, 4.8, 2.7, gust, cloudLotus);
         // White bud (upper-left cloud)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.236, 0.812), vec2(0.238, 0.830), vec2(0.042, 0.034), u_time, 0.45, 4.5, 0.9, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.236, 0.812), vec2(0.238, 0.830), vec2(0.042, 0.034), u_time, 0.45, 4.5, 0.9, gust, cloudLotus);
         // Golden bud (right-front)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.842, 0.905), vec2(0.842, 0.922), vec2(0.044, 0.038), u_time, 0.75, 4.6, 2.1, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.842, 0.905), vec2(0.842, 0.922), vec2(0.044, 0.038), u_time, 0.75, 4.6, 2.1, gust, cloudLotus);
         // Lavender bud (far-left)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.076, 0.934), vec2(0.078, 0.950), vec2(0.042, 0.034), u_time, 0.60, 4.6, 3.6, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.076, 0.934), vec2(0.078, 0.950), vec2(0.042, 0.034), u_time, 0.60, 4.6, 3.6, gust, cloudLotus);
         // Small lower buds (mid-left pale bud & mid-right blue lotus)
-        uv = applyLotusBloom(uv, v_uv, vec2(0.422, 0.966), vec2(0.422, 0.985), vec2(0.034, 0.030), u_time, 0.70, 4.5, 4.3, gust, cloudLotus);
-        uv = applyLotusBloom(uv, v_uv, vec2(0.706, 0.974), vec2(0.706, 0.992), vec2(0.052, 0.030), u_time, 0.80, 4.6, 5.1, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.422, 0.966), vec2(0.422, 0.985), vec2(0.034, 0.030), u_time, 0.70, 4.5, 4.3, gust, cloudLotus);
+        uv = applyLotusBloom(uv, v_uv, localCloud, vec2(0.706, 0.974), vec2(0.706, 0.992), vec2(0.052, 0.030), u_time, 0.80, 4.6, 5.1, gust, cloudLotus);
       }
 
       // C. Amitabha's Handheld Pink Lotus: Continuous Gentle Sway around its Calyx (zero finger/robe movement!)
@@ -689,22 +688,28 @@
     return { setVisible(v) { visible = !!v; } };
   }
 
-  // ---- 6. Section 05: Poetic Song-Dynasty Distant Pure Land Hills, Mist & Soaring Cranes (極樂遠山 · 雲嵐白鶴) ----
-  function initPureLandMistAndCranes(canvas, sectionEl) {
+  // ---- 6. Section 05: Song-Dynasty Distant Hills & Whisper-Slow Drifting Cloud Mist (遠山雲海 · 流雲微動) ----
+  // Zero mechanical canvas birds: real Song-Dynasty painted hills & distant cranes sit underneath,
+  // while two serene translucent morning mist layers glide softly across the mountain waist.
+  function initPureLandCloudMist(canvas, sectionEl) {
     if (!canvas || !sectionEl || REDUCED_MOTION) return null;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
 
-    // 4 unmistakable classical Song-Dynasty Pure Land cranes soaring across the visible upper scroll sky
-    const cranes = [
-      { offset: 0.00,  yFrac: 0.50, scale: 1.38, flapFreq: 1.46, phase: 0.0, alpha: 0.86 },
-      { offset: 0.095, yFrac: 0.68, scale: 1.08, flapFreq: 1.62, phase: 1.8, alpha: 0.74 },
-      { offset: 0.190, yFrac: 0.40, scale: 0.92, flapFreq: 1.78, phase: 3.4, alpha: 0.64 },
-      { offset: 0.480, yFrac: 0.56, scale: 1.18, flapFreq: 1.54, phase: 5.1, alpha: 0.78 },
+    // Two calm parallax layers of soft Song-Dynasty mist clouds gliding horizontally
+    const mistPuffs = [
+      // Back slower warm-ivory veil
+      { x0: 0.10, yFrac: 0.62, rx: 0.24, ry: 0.16, speed: 0.0055, alpha: 0.44, warm: true },
+      { x0: 0.48, yFrac: 0.56, rx: 0.28, ry: 0.18, speed: 0.0048, alpha: 0.40, warm: false },
+      { x0: 0.84, yFrac: 0.66, rx: 0.26, ry: 0.17, speed: 0.0052, alpha: 0.42, warm: true },
+      // Front slightly livelier translucent mountain-waist wisps
+      { x0: 0.24, yFrac: 0.72, rx: 0.22, ry: 0.13, speed: 0.0085, alpha: 0.52, warm: false },
+      { x0: 0.66, yFrac: 0.68, rx: 0.24, ry: 0.14, speed: 0.0078, alpha: 0.48, warm: true },
+      { x0: 0.96, yFrac: 0.52, rx: 0.20, ry: 0.12, speed: 0.0072, alpha: 0.36, warm: false },
     ];
 
-    let lastT = 11.4;
+    let lastT = 4.2;
     function resize() {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -723,150 +728,56 @@
     window.addEventListener('resize', resize, { passive: true });
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas);
 
-    function drawDistantHillsAndMist(tSec) {
-      // Soft Song-Dynasty celadon-gold distant mountain ridges veiled in drifting morning mist
-      const drift1 = Math.sin(tSec * 0.14) * cw * 0.04;
-      const drift2 = Math.cos(tSec * 0.10 + 1.2) * cw * 0.035;
-
-      // Far celadon ridge (delicate Song-Dynasty distant Pure Land peaks clearly visible across upper sky)
-      ctx.save();
-      const hg1 = ctx.createLinearGradient(0, ch * 0.22, 0, ch * 0.96);
-      hg1.addColorStop(0, 'rgba(154, 172, 146, 0.26)');
-      hg1.addColorStop(0.65, 'rgba(198, 198, 176, 0.14)');
-      hg1.addColorStop(1, 'rgba(252, 248, 241, 0)');
-      ctx.fillStyle = hg1;
-      ctx.beginPath();
-      ctx.moveTo(0, ch);
-      ctx.lineTo(0, ch * 0.72);
-      ctx.bezierCurveTo(cw * 0.18, ch * 0.44, cw * 0.34, ch * 0.62, cw * 0.52, ch * 0.34);
-      ctx.bezierCurveTo(cw * 0.68, ch * 0.18, cw * 0.84, ch * 0.50, cw, ch * 0.36);
-      ctx.lineTo(cw, ch);
-      ctx.closePath();
-      ctx.fill();
-
-      // Closer warm-gold hazy ridge
-      const hg2 = ctx.createLinearGradient(0, ch * 0.44, 0, ch);
-      hg2.addColorStop(0, 'rgba(208, 174, 128, 0.22)');
-      hg2.addColorStop(1, 'rgba(252, 248, 241, 0)');
-      ctx.fillStyle = hg2;
-      ctx.beginPath();
-      ctx.moveTo(0, ch);
-      ctx.lineTo(0, ch * 0.80);
-      ctx.bezierCurveTo(cw * 0.22, ch * 0.66, cw * 0.44, ch * 0.52, cw * 0.66, ch * 0.66);
-      ctx.bezierCurveTo(cw * 0.82, ch * 0.74, cw * 0.92, ch * 0.56, cw, ch * 0.62);
-      ctx.lineTo(cw, ch);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // Warm golden cloud-mist washes drifting lazily
-      const g1 = ctx.createRadialGradient(cw * 0.62 + drift1, ch * 0.48, 4, cw * 0.62 + drift1, ch * 0.48, cw * 0.32);
-      g1.addColorStop(0, 'rgba(242, 212, 158, 0.28)');
-      g1.addColorStop(0.55, 'rgba(248, 228, 190, 0.12)');
-      g1.addColorStop(1, 'rgba(252, 248, 241, 0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, cw, ch);
-
-      const g2 = ctx.createRadialGradient(cw * 0.28 + drift2, ch * 0.46, 4, cw * 0.28 + drift2, ch * 0.46, cw * 0.26);
-      g2.addColorStop(0, 'rgba(226, 200, 160, 0.20)');
-      g2.addColorStop(1, 'rgba(252, 248, 241, 0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, cw, ch);
-
-      // Gossamer scroll-cloud ribbons gliding smoothly
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 252, 244, 0.48)';
-      const wX1 = ((tSec * 9.5) % (cw + 260)) - 130;
-      ctx.beginPath();
-      ctx.ellipse(wX1, ch * 0.68, 115, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const wX2 = (((tSec * 6.8) + cw * 0.52) % (cw + 240)) - 120;
-      ctx.beginPath();
-      ctx.ellipse(wX2, ch * 0.46, 95, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawInkCrane(x, y, s, flap, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      ctx.shadowColor = `rgba(138, 102, 60, ${alpha * 0.45})`;
-      ctx.shadowBlur = 3.0;
-
-      const wingLift = -14.8 * flap;
-      const tipLag = -21.0 * Math.sin(Math.asin(Math.max(-1, Math.min(1, flap))) - 0.48);
-
-      // Far wing (soft ivory-umber receding into mist)
-      ctx.fillStyle = `rgba(148, 114, 72, ${alpha * 0.52})`;
-      ctx.beginPath();
-      ctx.moveTo(4, -0.8);
-      ctx.bezierCurveTo(1, wingLift * 0.66 - 4.2, -6, tipLag * 0.78 - 3.2, -16, tipLag * 0.76 - 1.2);
-      ctx.bezierCurveTo(-8, wingLift * 0.28 - 1.0, -2, 0.5, 4, -0.8);
-      ctx.fill();
-
-      // Slender curved crane body + S-neck + beak + trailing legs
-      ctx.fillStyle = `rgba(112, 78, 44, ${alpha * 0.96})`;
-      ctx.beginPath();
-      ctx.moveTo(22.5, -2.0);
-      ctx.quadraticCurveTo(15.5, -2.6, 11.0, -1.8);
-      ctx.quadraticCurveTo(6.5, -0.6, 2.5, -1.4);
-      ctx.quadraticCurveTo(-4.0, -1.6, -11.5, 0.5);
-      ctx.lineTo(-22.0, 2.3);
-      ctx.lineTo(-10.5, 1.7);
-      ctx.quadraticCurveTo(-2.5, 1.5, 4.5, 0.3);
-      ctx.quadraticCurveTo(11.5, -0.6, 22.5, -2.0);
-      ctx.fill();
-
-      // Classical red-gold crown dot (丹頂微點)
-      ctx.fillStyle = `rgba(196, 78, 48, ${alpha * 0.92})`;
-      ctx.beginPath();
-      ctx.arc(16.6, -2.1, 1.05, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Near primary wing (ivory-white sunlit upper feather crest fading to warm umber tips)
-      const wg = ctx.createLinearGradient(4, -2, -19, tipLag);
-      wg.addColorStop(0, `rgba(255, 250, 238, ${alpha * 0.85})`);
-      wg.addColorStop(0.32, `rgba(138, 102, 62, ${alpha * 0.92})`);
-      wg.addColorStop(0.75, `rgba(116, 82, 46, ${alpha * 0.82})`);
-      wg.addColorStop(1, `rgba(156, 122, 82, ${alpha * 0.32})`);
-      ctx.fillStyle = wg;
-      ctx.beginPath();
-      ctx.moveTo(3.5, -0.5);
-      ctx.bezierCurveTo(-1.0, wingLift * 0.96 - 2.6, -9.0, tipLag * 0.96 - 1.6, -19.5, tipLag * 0.90 + 0.8);
-      ctx.bezierCurveTo(-11.5, wingLift * 0.44 + 1.9, -4.5, 1.3, -3.5, 0.9);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-    }
-
     function renderAt(tSec) {
       lastT = tSec;
-      const cycle = 22.0;
       ctx.clearRect(0, 0, cw, ch);
-      drawDistantHillsAndMist(tSec);
 
-      for (let i = 0; i < cranes.length; i++) {
-        const b = cranes[i];
-        const rawP = (((tSec / cycle - b.offset) % 1.0) + 1.0) % 1.0;
-        if (rawP > 0.82) continue;
-        const p = rawP / 0.82;
-        const x = -42 + p * (cw + 84);
-        const y = ch * b.yFrac + Math.sin(tSec * 0.72 + b.phase) * 4.5 - Math.sin(p * Math.PI) * 10.0;
-        const glideEnvelope = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(tSec * 0.44 + b.phase), 1.35);
-        const flap = Math.sin(tSec * b.flapFreq + b.phase) * glideEnvelope;
-        const edgeFade = Math.min(1.0, Math.min(p * 6.0, (1.0 - p) * 6.0));
-        drawInkCrane(x, y, b.scale, flap, b.alpha * edgeFade);
+      // Gentle morning sun-haze breathing over the distant horizon
+      const breathe = 0.55 + 0.45 * Math.sin(tSec * 0.32);
+      const sunGrad = ctx.createRadialGradient(cw * 0.54, ch * 0.36, 10, cw * 0.54, ch * 0.36, cw * 0.42);
+      sunGrad.addColorStop(0, `rgba(255, 244, 214, ${0.24 * breathe})`);
+      sunGrad.addColorStop(0.55, `rgba(252, 242, 222, ${0.10 * breathe})`);
+      sunGrad.addColorStop(1, 'rgba(252, 248, 241, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Smoothly wrapping translucent mist ribbons gliding across the mountain waist
+      for (let i = 0; i < mistPuffs.length; i++) {
+        const m = mistPuffs[i];
+        const span = 1.0 + m.rx * 2.2;
+        const pxFrac = (((m.x0 + tSec * m.speed) % span) + span) % span - m.rx * 1.1;
+        const px = pxFrac * cw;
+        const py = m.yFrac * ch + Math.sin(tSec * 0.24 + i * 1.7) * 4.5;
+        const rx = m.rx * cw;
+        const ry = m.ry * ch;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(1.0, ry / Math.max(1, rx));
+        const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+        if (m.warm) {
+          g.addColorStop(0, `rgba(255, 250, 238, ${m.alpha})`);
+          g.addColorStop(0.55, `rgba(252, 244, 228, ${m.alpha * 0.52})`);
+          g.addColorStop(1, 'rgba(252, 248, 241, 0)');
+        } else {
+          g.addColorStop(0, `rgba(253, 251, 246, ${m.alpha})`);
+          g.addColorStop(0.55, `rgba(248, 246, 238, ${m.alpha * 0.50})`);
+          g.addColorStop(1, 'rgba(252, 248, 241, 0)');
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
-    renderAt(11.4);
+    renderAt(4.2);
     function tick(ts) {
       requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
       if (!startTs) startTs = ts;
-      renderAt((ts - startTs) * 0.001 + 11.4);
+      renderAt((ts - startTs) * 0.001 + 4.2);
     }
     requestAnimationFrame(tick);
     return { setVisible(v) { visible = !!v; } };
@@ -992,7 +903,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212s';
+    const cacheTag = window.R5_ANIM_VER || '20261212t';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
@@ -1038,7 +949,7 @@
     const heroMotes = initHeroMotes(motesCanvas, heroEl);
     const pavilionEngine = initPavilionAtmosphere(pavilionCanvas, upcomingEl);
     const treesEngine = initJewelTreePetals(treesCanvas, practiceEl);
-    const birdsEngine = initPureLandMistAndCranes(birdsCanvas, highlightsEl);
+    const birdsEngine = initPureLandCloudMist(birdsCanvas, highlightsEl);
     const footerEngine = initCloisterLanterns(footerCanvas, footerEl);
 
     const controlled = [
