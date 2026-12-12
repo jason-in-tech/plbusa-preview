@@ -855,9 +855,41 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   overflow: hidden;
 }
 
-/* ---- 03. Seven-Jewel Dharma Hall Morning Golden Sunbeams (七寶講堂 · 慈光降臨) ---- */
+/* ---- 03. Seven-Jewel Pavilion · Curling Incense & Morning Sunbeams (七寶樓閣 · 晨光講堂) ---- */
 .r5-atmo-hall {
-  z-index: 3;
+  z-index: 1;
+}
+
+.r5-sec3-pavilion-stage {
+  position: absolute;
+  right: -12px;
+  bottom: -6px;
+  height: 92%;
+  width: auto;
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000 50%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000 50%, #000 100%);
+}
+
+.r5-sec3-pavilion-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 30%, #000 88%, rgba(0, 0, 0, 0.45) 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 30%, #000 88%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.r5-pavilion-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
 .r5-hall-beam {
@@ -923,85 +955,87 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   100% { opacity: 0;    transform: translate3d(18px, -210px, 0) scale(1.3); }
 }
 
-/* ---- 04. Sevenfold Rows of Trees · Gentle Lotus Petal Rain (七重行樹 · 花雨微拂) ---- */
+/* ---- 04. Sevenfold Jewel Trees · Swaying Boughs & Mandarava Petal Rain (七重寶樹 · 花雨微拂) ---- */
 .r5-atmo-trees {
-  z-index: 3;
+  z-index: 1;
 }
 
-.r5-tree-frond {
+.r5-sec4-bough {
   position: absolute;
-  width: 195px;
-  height: auto;
+  pointer-events: none;
   will-change: transform;
 }
 
-.r5-tree-frond-r {
-  top: -6px;
-  right: -10px;
-  transform-origin: 92% 6%;
-  animation: r5FrondSwayR 12s ease-in-out infinite;
-}
-
-.r5-tree-frond-l {
-  bottom: -12px;
-  left: -12px;
-  transform-origin: 8% 92%;
-  animation: r5FrondSwayL 14s ease-in-out 1.4s infinite;
-}
-
-@keyframes r5FrondSwayR {
-  0%, 100% { transform: rotate(0deg); }
-  26%      { transform: rotate(3.8deg); }
-  52%      { transform: rotate(0.4deg); }
-  72%      { transform: rotate(2.8deg); }
-}
-
-@keyframes r5FrondSwayL {
-  0%, 100% { transform: rotate(0deg); }
-  28%      { transform: rotate(3.4deg); }
-  54%      { transform: rotate(0.2deg); }
-  74%      { transform: rotate(2.4deg); }
-}
-
-.r5-dharma-petal {
-  position: absolute;
+.r5-sec4-bough-r {
   top: -18px;
-  width: 11px;
-  height: 16px;
-  border-radius: 65% 35% 60% 40% / 75% 45% 55% 25%;
-  background: linear-gradient(135deg, rgba(252, 224, 210, 0.72) 0%, rgba(226, 168, 134, 0.44) 100%);
-  box-shadow: 0 1px 4px rgba(196, 148, 92, 0.14);
-  opacity: 0;
-  animation: r5PetalDrift 15s linear infinite;
-  will-change: transform, opacity;
+  right: -28px;
+  width: clamp(300px, 31vw, 470px);
+  aspect-ratio: 4 / 3;
+  transform-origin: 96% 4%;
+  animation: r5BoughSwayR 11.5s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(ellipse 86% 86% at 80% 26%, #000 50%, rgba(0, 0, 0, 0.48) 74%, transparent 96%);
+  mask-image: radial-gradient(ellipse 86% 86% at 80% 26%, #000 50%, rgba(0, 0, 0, 0.48) 74%, transparent 96%);
 }
 
-.r5-dp-1 { left: 10%; animation-delay: 0s;    animation-duration: 15s; }
-.r5-dp-2 { left: 32%; animation-delay: 3.6s;  animation-duration: 17s; }
-.r5-dp-3 { left: 56%; animation-delay: 7.4s;  animation-duration: 14.5s; }
-.r5-dp-4 { left: 74%; animation-delay: 1.8s;  animation-duration: 18s; }
-.r5-dp-5 { left: 88%; animation-delay: 10.2s; animation-duration: 16s; }
-
-@keyframes r5PetalDrift {
-  0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
-  12%  { opacity: 0.48; }
-  50%  { opacity: 0.42; transform: translate3d(40px, 240px, 0) rotate(130deg); }
-  88%  { opacity: 0.28; }
-  100% { opacity: 0;    transform: translate3d(76px, 500px, 0) rotate(260deg); }
+.r5-sec4-bough-l {
+  bottom: -24px;
+  left: -24px;
+  width: clamp(220px, 24vw, 350px);
+  aspect-ratio: 4 / 3;
+  opacity: 0.58;
+  transform-origin: 6% 94%;
+  animation: r5BoughSwayL 13.5s ease-in-out 1.2s infinite;
+  -webkit-mask-image: radial-gradient(ellipse 86% 86% at 24% 74%, #000 46%, rgba(0, 0, 0, 0.45) 70%, transparent 96%);
+  mask-image: radial-gradient(ellipse 86% 86% at 24% 74%, #000 46%, rgba(0, 0, 0, 0.45) 70%, transparent 96%);
 }
 
-/* ---- 05. Poetic Song-Dynasty Ink-Wash Mist & Distant Cranes (遠嵐飛鴻 · 水墨留白) ---- */
+.r5-sec4-bough-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  opacity: 0.90;
+}
+
+.r5-sec4-bough-l .r5-sec4-bough-img {
+  transform: rotate(180deg);
+}
+
+.r5-trees-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+@keyframes r5BoughSwayR {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  28%      { transform: rotate(2.6deg) translate3d(-4px, 3px, 0); }
+  56%      { transform: rotate(-0.8deg) translate3d(2px, -1px, 0); }
+  78%      { transform: rotate(1.9deg) translate3d(-2px, 2px, 0); }
+}
+
+@keyframes r5BoughSwayL {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  32%      { transform: rotate(-2.2deg) translate3d(3px, -2px, 0); }
+  68%      { transform: rotate(1.6deg) translate3d(-2px, 2px, 0); }
+}
+
+/* ---- 05. Poetic Song-Dynasty Distant Pure Land Hills, Mist & Soaring Cranes (極樂遠山 · 雲嵐白鶴) ---- */
 .r5-birds-sky {
   position: absolute;
-  top: 6px;
+  top: 18px;
   left: 0;
   right: 0;
-  height: 132px;
+  height: 176px;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 76%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 76%, transparent 100%);
 }
 
 .r5-birds-canvas {
@@ -1010,7 +1044,7 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   height: 100%;
 }
 
-/* ---- 06. Footer Lotus Lantern Horizon Glow & Blessing Motes (蓮池燈火 · 靜夜微光) ---- */
+/* ---- 06. Footer Pure Land Waterside Cloister & Floating Lotus Lanterns (淨土精舍 · 蓮池寶燈) ---- */
 body.v2-e.v2-e-r5 .site-footer {
   position: relative;
   overflow: hidden;
@@ -1027,6 +1061,39 @@ body.v2-e.v2-e-r5 .site-footer > .container {
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
+}
+
+.r5-sec6-cloister-stage {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 16 / 9;
+  min-width: 560px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000 50%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000 50%, #000 100%);
+}
+
+.r5-sec6-cloister-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.90;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, #000 20%, #000 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, #000 20%, #000 100%);
+}
+
+.r5-footer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
 .r5-footer-glow {
@@ -1210,7 +1277,13 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
   gap: 32px 38px;
   align-items: center;
   padding: 28px 32px;
-  background: #FFFDF9;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 253, 249, 0.98) 0%,
+    rgba(255, 253, 249, 0.96) 56%,
+    rgba(255, 251, 243, 0.56) 76%,
+    rgba(255, 250, 240, 0.14) 100%
+  );
   border: 1px solid #E9CEAB;
   border-radius: 12px;
   box-shadow: 0 8px 26px rgba(130, 82, 34, 0.06);
@@ -1633,7 +1706,8 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
   }
 
   .r5-birds-sky {
-    height: 118px;
+    top: 12px;
+    height: 158px;
   }
 
   .r5-hero-cloud-sea {
@@ -1642,19 +1716,46 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
     background-size: 165% 100%;
   }
 
-  .r5-tree-frond {
-    opacity: 0.72;
-    width: 138px;
+  .r5-sec3-pavilion-stage {
+    top: -4px;
+    bottom: auto;
+    right: -14px;
+    height: 215px;
+    opacity: 0.85;
+    -webkit-mask-image: radial-gradient(ellipse 88% 86% at 78% 36%, #000 44%, rgba(0, 0, 0, 0.55) 70%, transparent 96%);
+    mask-image: radial-gradient(ellipse 88% 86% at 78% 36%, #000 44%, rgba(0, 0, 0, 0.55) 70%, transparent 96%);
+  }
+
+  .r5-event-card {
+    background: rgba(255, 253, 249, 0.94);
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .r5-sec4-bough-r {
+    width: 230px;
+    top: -12px;
+    right: -20px;
+    opacity: 0.84;
+  }
+
+  .r5-sec4-bough-l {
+    width: 175px;
+    opacity: 0.42;
+  }
+
+  .r5-sec6-cloister-stage {
+    height: 195px;
+    min-width: 345px;
+    right: -10px;
+    opacity: 0.78;
+    -webkit-mask-image: radial-gradient(ellipse 88% 90% at 80% 70%, #000 44%, rgba(0, 0, 0, 0.52) 72%, transparent 96%);
+    mask-image: radial-gradient(ellipse 88% 90% at 80% 70%, #000 44%, rgba(0, 0, 0, 0.52) 72%, transparent 96%);
   }
 
   .r5-section {
     padding: 42px 0;
-  }
-
-  .r5-event-card {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 18px;
   }
 
   .r5-poster-trigger img {

@@ -463,105 +463,374 @@
     return { setVisible(v) { visible = !!v; } };
   }
 
-  // ---- 4. Section 05: Poetic Song-Dynasty Ink-Wash Mist & Distant Soaring Cranes (遠嵐飛鴻 · 水墨留白) ----
-  // Soft watercolor morning mist drifting gently + ultra-refined distant ink-wash crane pair (never cartoonish!)
+  // ---- 4. Section 03: Seven-Jewel Pavilion · Curling Sandalwood Incense & Breathing Sanctuary Windows ----
+  function initPavilionAtmosphere(canvas, sectionEl) {
+    if (!canvas || !sectionEl || REDUCED_MOTION) return null;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
+
+    // Warm sanctuary windows in sec3-pavilion.webp (normalized coordinates)
+    const windows = [
+      { x: 0.706, y: 0.602, r: 0.055, phase: 0.0 },
+      { x: 0.790, y: 0.614, r: 0.068, phase: 1.4 },
+      { x: 0.785, y: 0.402, r: 0.052, phase: 2.6 },
+      { x: 0.896, y: 0.406, r: 0.044, phase: 3.8 },
+    ];
+
+    const sparks = Array.from({ length: 12 }, (_, i) => ({
+      x: 0.56 + Math.random() * 0.36,
+      y: 0.18 + Math.random() * 0.68,
+      r: 1.2 + Math.random() * 1.8,
+      vy: 0.00018 + Math.random() * 0.00020,
+      phase: i * 1.15,
+    }));
+
+    let lastT = 1.8;
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(1, Math.round(rect.width));
+      ch = Math.max(1, Math.round(rect.height));
+      const nw = Math.round(cw * dpr);
+      const nh = Math.round(ch * dpr);
+      if (canvas.width !== nw || canvas.height !== nh) {
+        canvas.width = nw;
+        canvas.height = nh;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderAt(lastT);
+      }
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas);
+
+    function renderAt(tSec) {
+      lastT = tSec;
+      ctx.clearRect(0, 0, cw, ch);
+
+      // A. Breathing warm golden sanctuary lantern light inside the pavilion windows
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < windows.length; i++) {
+        const w = windows[i];
+        const pulse = 0.55 + 0.45 * Math.sin(tSec * 1.15 + w.phase);
+        const px = w.x * cw;
+        const py = w.y * ch;
+        const rad = w.r * Math.max(cw, ch) * (0.94 + 0.12 * pulse);
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+        grad.addColorStop(0, `rgba(255, 232, 162, ${0.42 * pulse})`);
+        grad.addColorStop(0.50, `rgba(255, 200, 112, ${0.20 * pulse})`);
+        grad.addColorStop(1, 'rgba(255, 196, 108, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // B. Sinuous curling sandalwood incense smoke rising from the courtyard tripod (0.723, 0.678)
+      const baseX = cw * 0.723;
+      const baseY = ch * 0.678;
+      for (let strand = 0; strand < 3; strand++) {
+        const phase = strand * 2.1;
+        const steps = 22;
+        ctx.save();
+        ctx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const p = k / steps;
+          const rise = p * ch * 0.30;
+          const sway = Math.sin(p * 6.8 - tSec * 1.35 + phase) * (4.5 + p * 16.0)
+                     + p * p * (14.0 + 7.0 * Math.sin(tSec * 0.45 + strand));
+          const sx = baseX + sway;
+          const sy = baseY - rise;
+          if (k === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        const sg = ctx.createLinearGradient(baseX, baseY, baseX + 18, baseY - ch * 0.30);
+        sg.addColorStop(0, 'rgba(255, 246, 228, 0.05)');
+        sg.addColorStop(0.18, 'rgba(255, 248, 232, 0.48)');
+        sg.addColorStop(0.62, 'rgba(248, 234, 210, 0.28)');
+        sg.addColorStop(1, 'rgba(248, 234, 210, 0)');
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = 2.6 + strand * 1.1;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(255, 244, 222, 0.55)';
+        ctx.shadowBlur = 6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // C. Soft golden morning sunbeam motes drifting around the pavilion
+      for (let i = 0; i < sparks.length; i++) {
+        const sp = sparks[i];
+        const py = (((sp.y - tSec * sp.vy * 60) % 0.85) + 0.85) % 0.85 + 0.06;
+        const px = sp.x + Math.sin(tSec * 0.6 + sp.phase) * 0.025;
+        const a = (0.30 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 1.5 + sp.phase))) * Math.sin(py * Math.PI);
+        const gx = px * cw;
+        const gy = py * ch;
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, sp.r * 3.4);
+        g.addColorStop(0, `rgba(255, 240, 186, ${a})`);
+        g.addColorStop(0.5, `rgba(242, 194, 108, ${a * 0.4})`);
+        g.addColorStop(1, 'rgba(242, 194, 108, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(gx, gy, sp.r * 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    renderAt(1.8);
+    function tick(ts) {
+      requestAnimationFrame(tick);
+      if (!visible || document.hidden) return;
+      if (!startTs) startTs = ts;
+      renderAt((ts - startTs) * 0.001 + 1.8);
+    }
+    requestAnimationFrame(tick);
+    return { setVisible(v) { visible = !!v; } };
+  }
+
+  // ---- 5. Section 04: Sevenfold Jewel Trees · Painted Mandarava Lotus Petal Rain & Wind-Chime Shimmer ----
+  function initJewelTreePetals(canvas, sectionEl) {
+    if (!canvas || !sectionEl || REDUCED_MOTION) return null;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
+
+    // 16 authentic gongbi blush-pink & ivory-gold curved lotus petals drifting gracefully from the boughs
+    const petals = Array.from({ length: 16 }, (_, i) => ({
+      x0: 0.14 + ((i * 0.193 + 0.07) % 0.84),
+      y0: (i / 16),
+      size: 6.5 + (i % 5) * 1.9,
+      vy: 0.036 + (i % 4) * 0.009,
+      vx: -0.012 - (i % 3) * 0.006,
+      rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.48 + (i % 4) * 0.16),
+      flipSpeed: 1.15 + (i % 5) * 0.25,
+      swayAmp: 16 + (i % 4) * 8,
+      phase: i * 1.37,
+      rosy: i % 3 !== 0,
+    }));
+
+    let lastT = 3.4;
+    function resize() {
+      const rect = sectionEl.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(1, Math.round(rect.width));
+      ch = Math.max(1, Math.round(rect.height));
+      const nw = Math.round(cw * dpr);
+      const nh = Math.round(ch * dpr);
+      if (canvas.width !== nw || canvas.height !== nh) {
+        canvas.width = nw;
+        canvas.height = nh;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderAt(lastT);
+      }
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(sectionEl);
+
+    function drawPetal(x, y, sz, rot, flip, alpha, rosy) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1.0, 0.42 + 0.58 * Math.abs(Math.cos(flip)));
+
+      const grad = ctx.createLinearGradient(0, -sz, 0, sz);
+      if (rosy) {
+        grad.addColorStop(0, `rgba(232, 146, 152, ${alpha * 0.92})`);
+        grad.addColorStop(0.55, `rgba(252, 224, 218, ${alpha * 0.88})`);
+        grad.addColorStop(1, `rgba(250, 232, 190, ${alpha * 0.80})`);
+      } else {
+        grad.addColorStop(0, `rgba(244, 186, 158, ${alpha * 0.86})`);
+        grad.addColorStop(0.6, `rgba(255, 244, 228, ${alpha * 0.88})`);
+        grad.addColorStop(1, `rgba(244, 214, 154, ${alpha * 0.78})`);
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.bezierCurveTo(sz * 0.72, -sz * 0.45, sz * 0.65, sz * 0.55, 0, sz);
+      ctx.bezierCurveTo(-sz * 0.65, sz * 0.55, -sz * 0.72, -sz * 0.45, 0, -sz);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(210, 140, 128, ${alpha * 0.32})`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderAt(tSec) {
+      lastT = tSec;
+      ctx.clearRect(0, 0, cw, ch);
+      const gust = computeBreeze(tSec);
+
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        const prog = (((p.y0 + tSec * p.vy) % 1.0) + 1.0) % 1.0;
+        const py = -18 + prog * (ch + 36);
+        const rawX = p.x0 + tSec * (p.vx - gust * 0.008);
+        const px = ((((rawX % 1.0) + 1.0) % 1.0) * cw) + Math.sin(tSec * 0.95 + p.phase) * p.swayAmp;
+        const edgeFade = Math.min(1.0, Math.min(prog * 8.0, (1.0 - prog) * 6.5));
+        const alpha = 0.68 * edgeFade;
+        drawPetal(px, py, p.size, tSec * p.rotSpeed + p.phase, tSec * p.flipSpeed + p.phase, alpha, p.rosy);
+      }
+    }
+
+    renderAt(3.4);
+    function tick(ts) {
+      requestAnimationFrame(tick);
+      if (!visible || document.hidden) return;
+      if (!startTs) startTs = ts;
+      renderAt((ts - startTs) * 0.001 + 3.4);
+    }
+    requestAnimationFrame(tick);
+    return { setVisible(v) { visible = !!v; } };
+  }
+
+  // ---- 6. Section 05: Poetic Song-Dynasty Distant Pure Land Hills, Mist & Soaring Cranes (極樂遠山 · 雲嵐白鶴) ----
   function initPureLandMistAndCranes(canvas, sectionEl) {
     if (!canvas || !sectionEl || REDUCED_MOTION) return null;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
 
-    // Distant serene crane trio in classical Song-Dynasty scroll proportion (graceful watercolor ink-wash)
+    // 4 unmistakable classical Song-Dynasty Pure Land cranes soaring across the visible upper scroll sky
     const cranes = [
-      { offset: 0.00,  yFrac: 0.42, scale: 1.08, flapFreq: 1.48, phase: 0.0, alpha: 0.56 },
-      { offset: 0.065, yFrac: 0.62, scale: 0.80, flapFreq: 1.64, phase: 1.9, alpha: 0.42 },
-      { offset: 0.135, yFrac: 0.28, scale: 0.62, flapFreq: 1.80, phase: 3.5, alpha: 0.30 },
+      { offset: 0.00,  yFrac: 0.50, scale: 1.38, flapFreq: 1.46, phase: 0.0, alpha: 0.86 },
+      { offset: 0.095, yFrac: 0.68, scale: 1.08, flapFreq: 1.62, phase: 1.8, alpha: 0.74 },
+      { offset: 0.190, yFrac: 0.40, scale: 0.92, flapFreq: 1.78, phase: 3.4, alpha: 0.64 },
+      { offset: 0.480, yFrac: 0.56, scale: 1.18, flapFreq: 1.54, phase: 5.1, alpha: 0.78 },
     ];
 
+    let lastT = 11.4;
     function resize() {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       cw = Math.max(1, Math.round(rect.width));
       ch = Math.max(1, Math.round(rect.height));
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nw = Math.round(cw * dpr);
+      const nh = Math.round(ch * dpr);
+      if (canvas.width !== nw || canvas.height !== nh) {
+        canvas.width = nw;
+        canvas.height = nh;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderAt(lastT);
+      }
     }
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas);
 
-    function drawInkMist(tSec) {
-      // Soft drifting pale-gold & warm-ink Song-Dynasty distant mist ribbons (宋畫遠嵐淡雲)
-      const drift1 = Math.sin(tSec * 0.15) * cw * 0.06;
-      const drift2 = Math.cos(tSec * 0.11 + 1.1) * cw * 0.05;
+    function drawDistantHillsAndMist(tSec) {
+      // Soft Song-Dynasty celadon-gold distant mountain ridges veiled in drifting morning mist
+      const drift1 = Math.sin(tSec * 0.14) * cw * 0.04;
+      const drift2 = Math.cos(tSec * 0.10 + 1.2) * cw * 0.035;
 
-      const g1 = ctx.createRadialGradient(cw * 0.64 + drift1, ch * 0.52, 4, cw * 0.64 + drift1, ch * 0.52, cw * 0.34);
-      g1.addColorStop(0, 'rgba(238, 206, 152, 0.26)');
-      g1.addColorStop(0.55, 'rgba(244, 224, 186, 0.12)');
+      // Far celadon ridge (delicate Song-Dynasty distant Pure Land peaks clearly visible across upper sky)
+      ctx.save();
+      const hg1 = ctx.createLinearGradient(0, ch * 0.22, 0, ch * 0.96);
+      hg1.addColorStop(0, 'rgba(154, 172, 146, 0.26)');
+      hg1.addColorStop(0.65, 'rgba(198, 198, 176, 0.14)');
+      hg1.addColorStop(1, 'rgba(252, 248, 241, 0)');
+      ctx.fillStyle = hg1;
+      ctx.beginPath();
+      ctx.moveTo(0, ch);
+      ctx.lineTo(0, ch * 0.72);
+      ctx.bezierCurveTo(cw * 0.18, ch * 0.44, cw * 0.34, ch * 0.62, cw * 0.52, ch * 0.34);
+      ctx.bezierCurveTo(cw * 0.68, ch * 0.18, cw * 0.84, ch * 0.50, cw, ch * 0.36);
+      ctx.lineTo(cw, ch);
+      ctx.closePath();
+      ctx.fill();
+
+      // Closer warm-gold hazy ridge
+      const hg2 = ctx.createLinearGradient(0, ch * 0.44, 0, ch);
+      hg2.addColorStop(0, 'rgba(208, 174, 128, 0.22)');
+      hg2.addColorStop(1, 'rgba(252, 248, 241, 0)');
+      ctx.fillStyle = hg2;
+      ctx.beginPath();
+      ctx.moveTo(0, ch);
+      ctx.lineTo(0, ch * 0.80);
+      ctx.bezierCurveTo(cw * 0.22, ch * 0.66, cw * 0.44, ch * 0.52, cw * 0.66, ch * 0.66);
+      ctx.bezierCurveTo(cw * 0.82, ch * 0.74, cw * 0.92, ch * 0.56, cw, ch * 0.62);
+      ctx.lineTo(cw, ch);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Warm golden cloud-mist washes drifting lazily
+      const g1 = ctx.createRadialGradient(cw * 0.62 + drift1, ch * 0.48, 4, cw * 0.62 + drift1, ch * 0.48, cw * 0.32);
+      g1.addColorStop(0, 'rgba(242, 212, 158, 0.28)');
+      g1.addColorStop(0.55, 'rgba(248, 228, 190, 0.12)');
       g1.addColorStop(1, 'rgba(252, 248, 241, 0)');
       ctx.fillStyle = g1;
       ctx.fillRect(0, 0, cw, ch);
 
-      const g2 = ctx.createRadialGradient(cw * 0.32 + drift2, ch * 0.44, 4, cw * 0.32 + drift2, ch * 0.44, cw * 0.28);
-      g2.addColorStop(0, 'rgba(222, 194, 154, 0.18)');
+      const g2 = ctx.createRadialGradient(cw * 0.28 + drift2, ch * 0.46, 4, cw * 0.28 + drift2, ch * 0.46, cw * 0.26);
+      g2.addColorStop(0, 'rgba(226, 200, 160, 0.20)');
       g2.addColorStop(1, 'rgba(252, 248, 241, 0)');
       ctx.fillStyle = g2;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Gossamer translucent scroll-cloud wisps gliding horizontally
+      // Gossamer scroll-cloud ribbons gliding smoothly
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 251, 242, 0.34)';
-      const wX = ((tSec * 7.5) % (cw + 220)) - 110;
+      ctx.fillStyle = 'rgba(255, 252, 244, 0.48)';
+      const wX1 = ((tSec * 9.5) % (cw + 260)) - 130;
       ctx.beginPath();
-      ctx.ellipse(wX, ch * 0.68, 92, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(wX1, ch * 0.68, 115, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const wX2 = (((tSec * 6.8) + cw * 0.52) % (cw + 240)) - 120;
+      ctx.beginPath();
+      ctx.ellipse(wX2, ch * 0.46, 95, 11, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
     function drawInkCrane(x, y, s, flap, alpha) {
-      // Museum-grade Song-Dynasty dry-brush ink crane:
-      // Graceful S-curved neck, delicate red-gold crown, tapered watercolor wings, trailing slender legs
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(s, s);
-      ctx.shadowColor = `rgba(138, 102, 60, ${alpha * 0.55})`;
-      ctx.shadowBlur = 3.2;
+      ctx.shadowColor = `rgba(138, 102, 60, ${alpha * 0.45})`;
+      ctx.shadowBlur = 3.0;
 
-      const wingLift = -14.5 * flap;
-      const tipLag = -20.5 * Math.sin(Math.asin(Math.max(-1, Math.min(1, flap))) - 0.48);
+      const wingLift = -14.8 * flap;
+      const tipLag = -21.0 * Math.sin(Math.asin(Math.max(-1, Math.min(1, flap))) - 0.48);
 
-      // Far wing (pale ink wash receding into mist)
-      ctx.fillStyle = `rgba(148, 114, 72, ${alpha * 0.48})`;
+      // Far wing (soft ivory-umber receding into mist)
+      ctx.fillStyle = `rgba(148, 114, 72, ${alpha * 0.52})`;
       ctx.beginPath();
       ctx.moveTo(4, -0.8);
       ctx.bezierCurveTo(1, wingLift * 0.66 - 4.2, -6, tipLag * 0.78 - 3.2, -16, tipLag * 0.76 - 1.2);
       ctx.bezierCurveTo(-8, wingLift * 0.28 - 1.0, -2, 0.5, 4, -0.8);
       ctx.fill();
 
-      // Slender curved crane body + S-neck + delicate beak + trailing legs (長頸舒展 · 長足後曳)
-      ctx.fillStyle = `rgba(118, 84, 48, ${alpha * 0.94})`;
+      // Slender curved crane body + S-neck + beak + trailing legs
+      ctx.fillStyle = `rgba(112, 78, 44, ${alpha * 0.96})`;
       ctx.beginPath();
-      ctx.moveTo(22.5, -2.0); // fine beak tip
-      ctx.quadraticCurveTo(15.5, -2.6, 11.0, -1.8); // head -> S-neck crest
-      ctx.quadraticCurveTo(6.5, -0.6, 2.5, -1.4);   // graceful neck curve into chest
-      ctx.quadraticCurveTo(-4.0, -1.6, -11.5, 0.5); // torso -> tail plume
-      ctx.lineTo(-22.0, 2.3);                       // trailing slender legs
+      ctx.moveTo(22.5, -2.0);
+      ctx.quadraticCurveTo(15.5, -2.6, 11.0, -1.8);
+      ctx.quadraticCurveTo(6.5, -0.6, 2.5, -1.4);
+      ctx.quadraticCurveTo(-4.0, -1.6, -11.5, 0.5);
+      ctx.lineTo(-22.0, 2.3);
       ctx.lineTo(-10.5, 1.7);
       ctx.quadraticCurveTo(-2.5, 1.5, 4.5, 0.3);
       ctx.quadraticCurveTo(11.5, -0.6, 22.5, -2.0);
       ctx.fill();
 
-      // Subtle classical red-gold crown dot (丹頂微點)
-      ctx.fillStyle = `rgba(186, 86, 56, ${alpha * 0.85})`;
+      // Classical red-gold crown dot (丹頂微點)
+      ctx.fillStyle = `rgba(196, 78, 48, ${alpha * 0.92})`;
       ctx.beginPath();
-      ctx.arc(16.6, -2.1, 0.95, 0, Math.PI * 2);
+      ctx.arc(16.6, -2.1, 1.05, 0, Math.PI * 2);
       ctx.fill();
 
-      // Near primary wing (ink-wash gradient from warm umber shoulder to translucent feathered primary tips)
-      const wg = ctx.createLinearGradient(3, 0, -19, tipLag);
-      wg.addColorStop(0, `rgba(116, 82, 46, ${alpha * 0.96})`);
-      wg.addColorStop(0.58, `rgba(146, 112, 70, ${alpha * 0.72})`);
-      wg.addColorStop(1, `rgba(176, 144, 102, ${alpha * 0.24})`);
+      // Near primary wing (ivory-white sunlit upper feather crest fading to warm umber tips)
+      const wg = ctx.createLinearGradient(4, -2, -19, tipLag);
+      wg.addColorStop(0, `rgba(255, 250, 238, ${alpha * 0.85})`);
+      wg.addColorStop(0.32, `rgba(138, 102, 62, ${alpha * 0.92})`);
+      wg.addColorStop(0.75, `rgba(116, 82, 46, ${alpha * 0.82})`);
+      wg.addColorStop(1, `rgba(156, 122, 82, ${alpha * 0.32})`);
       ctx.fillStyle = wg;
       ctx.beginPath();
       ctx.moveTo(3.5, -0.5);
@@ -574,33 +843,149 @@
     }
 
     function renderAt(tSec) {
-      const cycle = 24.0;
+      lastT = tSec;
+      const cycle = 22.0;
       ctx.clearRect(0, 0, cw, ch);
-      drawInkMist(tSec);
+      drawDistantHillsAndMist(tSec);
 
       for (let i = 0; i < cranes.length; i++) {
         const b = cranes[i];
         const rawP = (((tSec / cycle - b.offset) % 1.0) + 1.0) % 1.0;
-        if (rawP > 0.78) continue;
-        const p = rawP / 0.78;
-        const x = -38 + p * (cw + 76);
-        const y = ch * b.yFrac + Math.sin(tSec * 0.72 + b.phase) * 4.2 - Math.sin(p * Math.PI) * 9.0;
-        // Long tranquil soaring glides punctuated by unhurried soft wingbeats
-        const glideEnvelope = 0.26 + 0.74 * Math.pow(0.5 + 0.5 * Math.sin(tSec * 0.42 + b.phase), 1.45);
+        if (rawP > 0.82) continue;
+        const p = rawP / 0.82;
+        const x = -42 + p * (cw + 84);
+        const y = ch * b.yFrac + Math.sin(tSec * 0.72 + b.phase) * 4.5 - Math.sin(p * Math.PI) * 10.0;
+        const glideEnvelope = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(tSec * 0.44 + b.phase), 1.35);
         const flap = Math.sin(tSec * b.flapFreq + b.phase) * glideEnvelope;
         const edgeFade = Math.min(1.0, Math.min(p * 6.0, (1.0 - p) * 6.0));
         drawInkCrane(x, y, b.scale, flap, b.alpha * edgeFade);
       }
     }
 
-    // Draw initial serene frame immediately so cranes + morning mist are ready even before scroll
-    renderAt(11.2);
-
+    renderAt(11.4);
     function tick(ts) {
       requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
       if (!startTs) startTs = ts;
-      renderAt((ts - startTs) * 0.001 + 11.2);
+      renderAt((ts - startTs) * 0.001 + 11.4);
+    }
+    requestAnimationFrame(tick);
+    return { setVisible(v) { visible = !!v; } };
+  }
+
+  // ---- 7. Section 06: Pure Land Waterside Cloister · Breathing Window Lights & Floating Lotus Lanterns ----
+  function initCloisterLanterns(canvas, footerEl) {
+    if (!canvas || !footerEl || REDUCED_MOTION) return null;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
+
+    // Cloister warm temple windows (sec6-cloister.webp)
+    const windows = [
+      { x: 0.858, y: 0.590, r: 0.068, phase: 0.0 },
+      { x: 0.902, y: 0.590, r: 0.072, phase: 1.5 },
+      { x: 0.948, y: 0.590, r: 0.064, phase: 2.9 },
+    ];
+
+    // Two floating lotus water-lanterns on the glassy pond
+    const lanterns = [
+      { x: 0.672, y: 0.760, r: 0.056, phase: 0.6 },
+      { x: 0.806, y: 0.855, r: 0.074, phase: 2.2 },
+    ];
+
+    let lastT = 1.5;
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(1, Math.round(rect.width));
+      ch = Math.max(1, Math.round(rect.height));
+      const nw = Math.round(cw * dpr);
+      const nh = Math.round(ch * dpr);
+      if (canvas.width !== nw || canvas.height !== nh) {
+        canvas.width = nw;
+        canvas.height = nh;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderAt(lastT);
+      }
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas);
+
+    function renderAt(tSec) {
+      lastT = tSec;
+      ctx.clearRect(0, 0, cw, ch);
+
+      // A. Warm breathing golden lantern glow in the cloister windows + shimmering pond water reflection
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < windows.length; i++) {
+        const w = windows[i];
+        const pulse = 0.58 + 0.42 * Math.sin(tSec * 1.1 + w.phase);
+        const px = w.x * cw;
+        const py = w.y * ch;
+        const rad = w.r * cw * (0.95 + 0.10 * pulse);
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+        grad.addColorStop(0, `rgba(255, 230, 152, ${0.46 * pulse})`);
+        grad.addColorStop(0.55, `rgba(255, 194, 98, ${0.22 * pulse})`);
+        grad.addColorStop(1, 'rgba(255, 190, 92, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shimmering horizontal golden reflection streaks on the water below the veranda
+        for (let s = 0; s < 5; s++) {
+          const ry = ch * (0.78 + s * 0.042);
+          const rx = px + Math.sin(tSec * 1.9 + s * 1.4 + w.phase) * 5.0;
+          const rw = (16 - s * 1.8) * (0.75 + 0.25 * pulse);
+          ctx.fillStyle = `rgba(255, 224, 148, ${(0.24 - s * 0.035) * pulse})`;
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, rw, 1.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // B. Luminous warm aura + expanding glassy water ripples around the two lotus water-lanterns
+      for (let i = 0; i < lanterns.length; i++) {
+        const lt = lanterns[i];
+        const pulse = 0.56 + 0.44 * Math.sin(tSec * 1.35 + lt.phase);
+        const bobY = Math.sin(tSec * 1.1 + lt.phase) * 1.5;
+        const lx = lt.x * cw;
+        const ly = lt.y * ch + bobY;
+        const rad = lt.r * cw * (0.94 + 0.14 * pulse);
+
+        const g = ctx.createRadialGradient(lx, ly - 2, 0, lx, ly - 2, rad);
+        g.addColorStop(0, `rgba(255, 238, 178, ${0.52 * pulse})`);
+        g.addColorStop(0.50, `rgba(255, 204, 128, ${0.22 * pulse})`);
+        g.addColorStop(1, 'rgba(255, 196, 118, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(lx, ly - 2, rad, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Two staggered expanding concentric water ripples beneath each floating lotus lantern
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          const rp = ((tSec * 0.22 + lt.phase * 0.2 + rIdx * 0.5) % 1.0);
+          const rx = (10 + rp * 38) * (i === 1 ? 1.15 : 0.85);
+          const ry = rx * 0.22;
+          const rAlpha = Math.sin(rp * Math.PI) * 0.38;
+          ctx.strokeStyle = `rgba(255, 244, 212, ${rAlpha})`;
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.ellipse(lx, ly + 8, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    renderAt(1.5);
+    function tick(ts) {
+      requestAnimationFrame(tick);
+      if (!visible || document.hidden) return;
+      if (!startTs) startTs = ts;
+      renderAt((ts - startTs) * 0.001 + 1.5);
     }
     requestAnimationFrame(tick);
     return { setVisible(v) { visible = !!v; } };
@@ -608,7 +993,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212q';
+    const cacheTag = window.R5_ANIM_VER || '20261212r';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
@@ -619,7 +1004,10 @@
     const buddhaCanvas = document.querySelector('.r5-buddha-gl');
     const welcomeCanvas = document.querySelector('.r5-welcome-gl');
     const motesCanvas = document.querySelector('.r5-golden-motes');
+    const pavilionCanvas = document.querySelector('.r5-pavilion-canvas');
+    const treesCanvas = document.querySelector('.r5-trees-canvas');
     const birdsCanvas = document.querySelector('.r5-birds-canvas');
+    const footerCanvas = document.querySelector('.r5-footer-canvas');
 
     const buddhaStage = createWebGLStage(
       buddhaCanvas,
@@ -649,15 +1037,18 @@
     );
 
     const heroMotes = initHeroMotes(motesCanvas, heroEl);
+    const pavilionEngine = initPavilionAtmosphere(pavilionCanvas, upcomingEl);
+    const treesEngine = initJewelTreePetals(treesCanvas, practiceEl);
     const birdsEngine = initPureLandMistAndCranes(birdsCanvas, highlightsEl);
+    const footerEngine = initCloisterLanterns(footerCanvas, footerEl);
 
     const controlled = [
       { el: heroEl, engines: [buddhaStage, heroMotes] },
       { el: welcomeEl, engines: [welcomeStage] },
-      { el: upcomingEl, engines: [] },
-      { el: practiceEl, engines: [] },
+      { el: upcomingEl, engines: [pavilionEngine] },
+      { el: practiceEl, engines: [treesEngine] },
       { el: highlightsEl, engines: [birdsEngine] },
-      { el: footerEl, engines: [] },
+      { el: footerEl, engines: [footerEngine] },
     ].filter((c) => c.el);
 
     if ('IntersectionObserver' in window) {
