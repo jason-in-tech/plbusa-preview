@@ -877,7 +877,7 @@ body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.92;
+  opacity: 0.54;
   mix-blend-mode: multiply;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 30%, #000 88%, rgba(0, 0, 0, 0.45) 100%);
   mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 30%, #000 88%, rgba(0, 0, 0, 0.45) 100%);
@@ -1279,10 +1279,10 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
   padding: 28px 32px;
   background: linear-gradient(
     90deg,
-    rgba(255, 253, 249, 0.98) 0%,
-    rgba(255, 253, 249, 0.96) 56%,
-    rgba(255, 251, 243, 0.56) 76%,
-    rgba(255, 250, 240, 0.14) 100%
+    rgba(255, 253, 249, 0.99) 0%,
+    rgba(255, 253, 249, 0.97) 58%,
+    rgba(255, 251, 244, 0.78) 78%,
+    rgba(255, 250, 241, 0.52) 100%
   );
   border: 1px solid #E9CEAB;
   border-radius: 12px;
@@ -1721,7 +1721,7 @@ body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
     bottom: auto;
     right: -14px;
     height: 215px;
-    opacity: 0.85;
+    opacity: 0.58;
     -webkit-mask-image: radial-gradient(ellipse 88% 86% at 78% 36%, #000 44%, rgba(0, 0, 0, 0.55) 70%, transparent 96%);
     mask-image: radial-gradient(ellipse 88% 86% at 78% 36%, #000 44%, rgba(0, 0, 0, 0.55) 70%, transparent 96%);
   }

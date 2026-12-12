@@ -519,8 +519,8 @@
         const py = w.y * ch;
         const rad = w.r * Math.max(cw, ch) * (0.94 + 0.12 * pulse);
         const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
-        grad.addColorStop(0, `rgba(255, 232, 162, ${0.42 * pulse})`);
-        grad.addColorStop(0.50, `rgba(255, 200, 112, ${0.20 * pulse})`);
+        grad.addColorStop(0, `rgba(255, 232, 162, ${0.26 * pulse})`);
+        grad.addColorStop(0.50, `rgba(255, 200, 112, ${0.12 * pulse})`);
         grad.addColorStop(1, 'rgba(255, 196, 108, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -548,9 +548,9 @@
           else ctx.lineTo(sx, sy);
         }
         const sg = ctx.createLinearGradient(baseX, baseY, baseX + 18, baseY - ch * 0.30);
-        sg.addColorStop(0, 'rgba(255, 246, 228, 0.05)');
-        sg.addColorStop(0.18, 'rgba(255, 248, 232, 0.48)');
-        sg.addColorStop(0.62, 'rgba(248, 234, 210, 0.28)');
+        sg.addColorStop(0, 'rgba(255, 246, 228, 0.04)');
+        sg.addColorStop(0.18, 'rgba(255, 248, 232, 0.34)');
+        sg.addColorStop(0.62, 'rgba(248, 234, 210, 0.18)');
         sg.addColorStop(1, 'rgba(248, 234, 210, 0)');
         ctx.strokeStyle = sg;
         ctx.lineWidth = 2.6 + strand * 1.1;
@@ -598,17 +598,17 @@
     if (!ctx) return null;
     let cw = 0, ch = 0, dpr = 1, visible = true, startTs = 0;
 
-    // 16 authentic gongbi blush-pink & ivory-gold curved lotus petals drifting gracefully from the boughs
-    const petals = Array.from({ length: 16 }, (_, i) => ({
-      x0: 0.14 + ((i * 0.193 + 0.07) % 0.84),
-      y0: (i / 16),
-      size: 6.5 + (i % 5) * 1.9,
-      vy: 0.036 + (i % 4) * 0.009,
-      vx: -0.012 - (i % 3) * 0.006,
-      rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.48 + (i % 4) * 0.16),
-      flipSpeed: 1.15 + (i % 5) * 0.25,
-      swayAmp: 16 + (i % 4) * 8,
-      phase: i * 1.37,
+    // 10 serene, slow-drifting gongbi blush-pink & ivory-gold lotus petals detaching from the jewel-tree boughs
+    const petals = Array.from({ length: 10 }, (_, i) => ({
+      x0: i < 7 ? (0.58 + ((i * 0.13) % 0.40)) : (0.04 + ((i * 0.11) % 0.28)),
+      y0: i / 10,
+      size: 6.2 + (i % 4) * 1.6,
+      vy: 0.014 + (i % 4) * 0.0024,      // ~48-70s full tranquil descent (zero hurried fall!)
+      driftX: -0.14 - (i % 3) * 0.055,   // gentle steady diagonal glide from upper-right bough
+      rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.20 + (i % 3) * 0.07),
+      flipSpeed: 0.52 + (i % 4) * 0.12,
+      swayAmp: 12 + (i % 3) * 5,
+      phase: i * 1.47,
       rosy: i % 3 !== 0,
     }));
 
@@ -665,16 +665,15 @@
     function renderAt(tSec) {
       lastT = tSec;
       ctx.clearRect(0, 0, cw, ch);
-      const gust = computeBreeze(tSec);
 
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
         const prog = (((p.y0 + tSec * p.vy) % 1.0) + 1.0) % 1.0;
-        const py = -18 + prog * (ch + 36);
-        const rawX = p.x0 + tSec * (p.vx - gust * 0.008);
-        const px = ((((rawX % 1.0) + 1.0) % 1.0) * cw) + Math.sin(tSec * 0.95 + p.phase) * p.swayAmp;
-        const edgeFade = Math.min(1.0, Math.min(prog * 8.0, (1.0 - prog) * 6.5));
-        const alpha = 0.68 * edgeFade;
+        const py = -16 + prog * (ch + 32);
+        // Smooth monotonic diagonal path + soft sinusoidal flutter (zero tSec*gust jumping!)
+        const px = (p.x0 + prog * p.driftX) * cw + Math.sin(prog * Math.PI * 3.0 + p.phase) * p.swayAmp;
+        const edgeFade = Math.min(1.0, Math.min(prog * 7.0, (1.0 - prog) * 6.0));
+        const alpha = 0.56 * edgeFade;
         drawPetal(px, py, p.size, tSec * p.rotSpeed + p.phase, tSec * p.flipSpeed + p.phase, alpha, p.rosy);
       }
     }
@@ -993,7 +992,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212r';
+    const cacheTag = window.R5_ANIM_VER || '20261212s';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
