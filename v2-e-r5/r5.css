@@ -13,10 +13,10 @@ body.v2-e.v2-e-r5 .hero-v2de {
   border-bottom: 1px solid #EFE4D4;
 }
 
-/* Full-width seamless cloud sky layer (emerges gently from luminous ivory once, then rests still) */
+/* Full-width seamless cloud sky layer: gentle emergence then continuous slow celestial drift */
 .r5-hero-sky {
   position: absolute;
-  inset: 0;
+  inset: -4% -4%;
   pointer-events: none;
   z-index: 0;
   background-image:
@@ -25,57 +25,79 @@ body.v2-e.v2-e-r5 .hero-v2de {
     url('../assets/hero-clouds-v2e-r5.jpg');
   background-position: center center;
   background-size: cover;
-  opacity: 0.14;
-  transform: scale(1.075) translate3d(-22px, 10px, 0);
-  animation: r5SkyReveal 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  opacity: 0.18;
+  transform: scale(1.07) translate3d(-20px, 8px, 0);
+  animation:
+    r5SkyReveal 4.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards,
+    r5SkyFloat 18s ease-in-out 4.8s infinite;
   will-change: opacity, transform;
 }
 
 @keyframes r5SkyReveal {
-  0% {
-    opacity: 0.14;
-    transform: scale(1.075) translate3d(-22px, 10px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translate3d(0, 0, 0);
-  }
+  0%   { opacity: 0.18; transform: scale(1.07) translate3d(-20px, 8px, 0); }
+  100% { opacity: 1;    transform: scale(1.02) translate3d(0, 0, 0); }
 }
 
-/* Soft luminous cloud veil drifting gently behind the Buddha pedestal once, then resting */
+@keyframes r5SkyFloat {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50%      { transform: scale(1.05) translate3d(16px, -7px, 0); }
+}
+
+/* Soft luminous cloud veil breathing gently behind the Buddha pedestal */
 .r5-cloud-mist {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
   background:
-    radial-gradient(ellipse 46% 56% at 72% 48%, rgba(255, 229, 186, 0.44) 0%, rgba(255, 241, 219, 0.18) 48%, rgba(252, 248, 241, 0) 76%),
+    radial-gradient(ellipse 46% 56% at 72% 48%, rgba(255, 229, 186, 0.42) 0%, rgba(255, 241, 219, 0.18) 48%, rgba(252, 248, 241, 0) 76%),
     radial-gradient(ellipse 58% 42% at 64% 86%, rgba(252, 248, 241, 0.80) 0%, rgba(252, 248, 241, 0) 72%);
   opacity: 0;
-  transform: translate3d(30px, 12px, 0) scale(0.95);
-  animation: r5MistDrift 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  transform: translate3d(26px, 10px, 0) scale(0.95);
+  animation:
+    r5MistDrift 4.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards,
+    r5MistBreathe 13s ease-in-out 5.1s infinite;
   will-change: opacity, transform;
 }
 
 @keyframes r5MistDrift {
-  0% {
-    opacity: 0;
-    transform: translate3d(28px, 10px, 0) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  0%   { opacity: 0; transform: translate3d(26px, 10px, 0) scale(0.95); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes r5MistBreathe {
+  0%, 100% { opacity: 0.90; transform: translate3d(0, 0, 0) scale(1); }
+  50%      { opacity: 1;    transform: translate3d(-14px, -7px, 0) scale(1.035); }
+}
+
+/* GPU-accelerated ambient golden Buddha-light motes canvas */
+.r5-golden-motes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Offscreen / tab-hidden auto-pause: 0% idle GPU/CPU when scrolled away */
+.r5-paused,
+.r5-paused *,
+.r5-paused *::before,
+.r5-paused *::after {
+  animation-play-state: paused !important;
 }
 
 body.v2-e.v2-e-r5 .hero-v2de .container {
   position: relative;
-  z-index: 2;
+  z-index: 3;
 }
 
-/* Extra-silky perimeter feather on Buddha cloud pedestal without moving or altering the Buddha figure */
+/* Subtle 3D cursor depth parallax container on desktop fine-pointer devices */
 body.v2-e.v2-e-r5 .v2de-buddha-wrap {
   position: relative;
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0);
+  transition: transform 0.25s ease-out;
 }
 
 body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
@@ -94,11 +116,109 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   display: inline-block;
   line-height: 0;
   z-index: 1;
+}
+
+/* ---- Radiant Golden Halo behind & along Amitabha Buddha's head nimbus (48.78%, 19.14%) ---- */
+.r5-halo-aura {
+  position: absolute;
+  left: 48.78%;
+  top: 19.14%;
+  width: 72%;
+  height: 54%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 242, 184, 0.88) 0%,
+    rgba(252, 218, 126, 0.62) 38%,
+    rgba(246, 198, 98, 0.26) 60%,
+    rgba(252, 248, 241, 0) 78%
+  );
+  filter: blur(8px);
+  animation: r5HaloBreathe 7.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.r5-halo-rays {
+  position: absolute;
+  left: 48.78%;
+  top: 19.14%;
+  width: 86%;
+  height: 64.5%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 134, 0.44) 0deg 4deg,
+    rgba(255, 224, 134, 0) 10deg 20deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 34%, rgba(0, 0, 0, 0.88) 49%, rgba(0, 0, 0, 0.35) 66%, transparent 78%);
+  mask-image: radial-gradient(circle, transparent 34%, rgba(0, 0, 0, 0.88) 49%, rgba(0, 0, 0, 0.35) 66%, transparent 78%);
+  animation:
+    r5HaloSpin 68s linear infinite,
+    r5HaloRayPulse 8.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Shimmering luminous ring strictly along the outer painted golden halo rim (never washes out Buddha's face) */
+.r5-halo-rim {
+  position: absolute;
+  left: 48.78%;
+  top: 19.14%;
+  width: 52%;
+  height: 39%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    transparent 62%,
+    rgba(255, 240, 178, 0.65) 78%,
+    rgba(255, 248, 212, 0.92) 86%,
+    rgba(252, 210, 110, 0.35) 94%,
+    transparent 100%
+  );
+  animation: r5HaloRimGlow 6.8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes r5HaloBreathe {
+  0%, 100% { opacity: 0.56; transform: translate(-50%, -50%) scale(0.95); }
+  50%      { opacity: 0.96; transform: translate(-50%, -50%) scale(1.12); }
+}
+
+@keyframes r5HaloSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes r5HaloRayPulse {
+  0%, 100% { opacity: 0.42; }
+  50%      { opacity: 0.85; }
+}
+
+@keyframes r5HaloRimGlow {
+  0%, 100% { opacity: 0.20; transform: translate(-50%, -50%) scale(0.985); }
+  50%      { opacity: 0.56; transform: translate(-50%, -50%) scale(1.03); }
+}
+
+/* Feather-masked Buddha + lotus/cloud foreground container */
+.r5-buddha-masked {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  z-index: 1;
   -webkit-mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
   mask-image: radial-gradient(ellipse 84% 90% at 51% 45%, #000 68%, rgba(0, 0, 0, 0.85) 80%, transparent 99%);
 }
 
-body.v2-e.v2-e-r5 .r5-buddha-stage > .v2de-buddha-img {
+body.v2-e.v2-e-r5 .r5-buddha-masked > .v2de-buddha-img {
   position: relative;
   z-index: 1;
   display: block;
@@ -125,128 +245,208 @@ body.v2-e.v2-e-r5 .r5-buddha-stage > .v2de-buddha-img {
   object-fit: contain;
 }
 
-/* Real painted cloud banks around Buddha's feet: gentle one-shot rolling drift then serene rest */
+/* ---- Flowing Lower Saffron Robe Drapery (celestial breeze, face & hands 100% still) ---- */
+.r5-robe-sleeve-r {
+  z-index: 2;
+  animation: r5RobeSleeveSway 9.2s ease-in-out infinite;
+}
+
+.r5-robe-skirt-l {
+  z-index: 2;
+  animation: r5RobeSkirtSway 10.6s ease-in-out infinite;
+}
+
+@keyframes r5RobeSleeveSway {
+  0%, 100% { transform: skewX(0deg) rotate(0deg); }
+  32%      { transform: skewX(-1.45deg) rotate(-0.55deg) translateX(-0.4%); }
+  72%      { transform: skewX(1.30deg) rotate(0.45deg) translateX(0.45%); }
+}
+
+@keyframes r5RobeSkirtSway {
+  0%, 100% { transform: skewX(0deg) translateX(0); }
+  36%      { transform: skewX(1.20deg) translateX(0.4%); }
+  74%      { transform: skewX(-1.15deg) translateX(-0.35%); }
+}
+
+/* ---- Amitabha Buddha's Handheld Pink Lotus: tender living breeze sway ---- */
+.r5-lotus-hand {
+  z-index: 4;
+  animation: r5HandLotusSway 7.8s ease-in-out infinite;
+}
+
+@keyframes r5HandLotusSway {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  30%      { transform: rotate(-3.4deg) scale(1.022) translateY(-1.5%); }
+  68%      { transform: rotate(3.1deg) scale(0.992) translateY(0.8%); }
+}
+
+/* ---- Real Painted Cloud Banks: slow rolling emergence -> continuous living drift ---- */
 .r5-cloud-bank-l {
   z-index: 2;
-  opacity: 0.38;
+  opacity: 0.36;
   transform: translate3d(-11%, 5%, 0) scale(0.94);
-  animation: r5CloudDriftL 3.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  animation:
+    r5CloudDriftL 5.0s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards,
+    r5CloudFloatL 13.5s ease-in-out 5.25s infinite;
 }
 
 .r5-cloud-bank-r {
   z-index: 2;
-  opacity: 0.38;
+  opacity: 0.36;
   transform: translate3d(12%, 4%, 0) scale(0.94);
-  animation: r5CloudDriftR 3.9s cubic-bezier(0.22, 1, 0.36, 1) 0.30s forwards;
+  animation:
+    r5CloudDriftR 5.1s cubic-bezier(0.22, 1, 0.36, 1) 0.30s forwards,
+    r5CloudFloatR 14.8s ease-in-out 5.40s infinite;
 }
 
 .r5-cloud-jade {
   z-index: 2;
-  opacity: 0.35;
+  opacity: 0.34;
   transform: translate3d(0, 12%, 0) scale(0.92);
-  animation: r5CloudJadeRise 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards;
+  animation:
+    r5CloudJadeRise 4.8s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards,
+    r5CloudJadeFloat 11.8s ease-in-out 5.00s infinite;
 }
 
 @keyframes r5CloudDriftL {
-  0%   { opacity: 0.38; transform: translate3d(-11%, 5%, 0) scale(0.94); }
+  0%   { opacity: 0.36; transform: translate3d(-11%, 5%, 0) scale(0.94); }
   100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes r5CloudFloatL {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  35%      { transform: translate3d(-2.8%, -1.4%, 0) scale(1.022); }
+  70%      { transform: translate3d(2.2%, 1.2%, 0) scale(0.988); }
 }
 
 @keyframes r5CloudDriftR {
-  0%   { opacity: 0.38; transform: translate3d(12%, 4%, 0) scale(0.94); }
+  0%   { opacity: 0.36; transform: translate3d(12%, 4%, 0) scale(0.94); }
   100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes r5CloudFloatR {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  38%      { transform: translate3d(2.8%, -1.6%, 0) scale(1.022); }
+  72%      { transform: translate3d(-2.0%, 1.2%, 0) scale(0.988); }
 }
 
 @keyframes r5CloudJadeRise {
-  0%   { opacity: 0.35; transform: translate3d(0, 12%, 0) scale(0.92); }
+  0%   { opacity: 0.34; transform: translate3d(0, 12%, 0) scale(0.92); }
   100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* Real painted Crimson Main Lotus — petals physically fan open from closed bud */
+@keyframes r5CloudJadeFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  45%      { transform: translate3d(1.6%, -2.6%, 0) scale(1.025); }
+  80%      { transform: translate3d(-1.4%, 1.5%, 0) scale(0.99); }
+}
+
+/* ---- Six Real Painted Foot Lotuses: slower ~5.2s bloom -> seamless continuous gentle sway ---- */
 .r5-crimson-l {
   z-index: 3;
   opacity: 0.88;
   transform: rotate(32deg) scaleX(0.64) scaleY(0.84) translateY(8%);
-  animation: r5PetalUnfoldL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  animation:
+    r5PetalUnfoldL 5.2s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards,
+    r5WingSwayL 8.6s ease-in-out 5.55s infinite;
 }
 .r5-crimson-r {
   z-index: 3;
   opacity: 0.88;
   transform: rotate(-32deg) scaleX(0.64) scaleY(0.84) translateY(8%);
-  animation: r5PetalUnfoldR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  animation:
+    r5PetalUnfoldR 5.2s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards,
+    r5WingSwayR 8.6s ease-in-out 5.55s infinite;
 }
 .r5-crimson-c {
   z-index: 4;
   opacity: 0.96;
   transform: scaleX(0.80) scaleY(0.76) translateY(10%);
-  animation: r5CrownRise 3.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  animation:
+    r5CrownRise 4.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards,
+    r5CrownSway 8.6s ease-in-out 5.15s infinite;
 }
 
-/* Real painted Indigo-Violet Lotus */
 .r5-violet-l {
   z-index: 3;
   opacity: 0.86;
   transform: rotate(28deg) scaleX(0.66) scaleY(0.84) translateY(8%);
-  animation: r5PetalUnfoldL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.60s forwards;
+  animation:
+    r5PetalUnfoldL 5.3s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards,
+    r5WingSwayL 9.6s ease-in-out 6.00s infinite;
 }
 .r5-violet-r {
   z-index: 3;
   opacity: 0.86;
   transform: rotate(-28deg) scaleX(0.66) scaleY(0.84) translateY(8%);
-  animation: r5PetalUnfoldR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.60s forwards;
+  animation:
+    r5PetalUnfoldR 5.3s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards,
+    r5WingSwayR 9.6s ease-in-out 6.00s infinite;
 }
 .r5-violet-c {
   z-index: 4;
   opacity: 0.94;
   transform: scaleX(0.82) scaleY(0.78) translateY(9%);
-  animation: r5CrownRise 3.1s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards;
+  animation:
+    r5CrownRise 5.0s cubic-bezier(0.22, 1, 0.36, 1) 0.60s forwards,
+    r5CrownSway 9.6s ease-in-out 5.60s infinite;
 }
 
-/* Real painted Soft Pink Right Lotus */
 .r5-pinkr-l {
   z-index: 3;
   opacity: 0.82;
   transform: rotate(26deg) scaleX(0.68) scaleY(0.85) translateY(8%);
-  animation: r5PetalUnfoldL 3.3s cubic-bezier(0.22, 1, 0.36, 1) 0.80s forwards;
+  animation:
+    r5PetalUnfoldL 5.1s cubic-bezier(0.22, 1, 0.36, 1) 1.00s forwards,
+    r5WingSwayL 8.9s ease-in-out 6.10s infinite;
 }
 .r5-pinkr-r {
   z-index: 3;
   opacity: 0.82;
   transform: rotate(-26deg) scaleX(0.68) scaleY(0.85) translateY(8%);
-  animation: r5PetalUnfoldR 3.3s cubic-bezier(0.22, 1, 0.36, 1) 0.80s forwards;
+  animation:
+    r5PetalUnfoldR 5.1s cubic-bezier(0.22, 1, 0.36, 1) 1.00s forwards,
+    r5WingSwayR 8.9s ease-in-out 6.10s infinite;
 }
 .r5-pinkr-c {
   z-index: 4;
   opacity: 0.92;
   transform: scaleX(0.84) scaleY(0.80) translateY(8%);
-  animation: r5CrownRise 3.0s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards;
+  animation:
+    r5CrownRise 4.8s cubic-bezier(0.22, 1, 0.36, 1) 0.90s forwards,
+    r5CrownSway 8.9s ease-in-out 5.70s infinite;
 }
 
-/* Three real painted Lotus Buds gently rising and swaying open out of the clouds */
 .r5-bud-white {
   z-index: 4;
   opacity: 0.92;
   transform: translateY(14%) scale(0.80) rotate(-7deg);
-  animation: r5BudEmerge 3.1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+  animation:
+    r5BudEmerge 4.8s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards,
+    r5BudSwayA 7.4s ease-in-out 5.30s infinite;
 }
 .r5-bud-gold {
   z-index: 4;
   opacity: 0.92;
   transform: translateY(14%) scale(0.80) rotate(7deg);
-  animation: r5BudEmerge 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0.70s forwards;
+  animation:
+    r5BudEmerge 5.0s cubic-bezier(0.22, 1, 0.36, 1) 0.80s forwards,
+    r5BudSwayB 8.2s ease-in-out 5.80s infinite;
 }
 .r5-bud-lavender {
   z-index: 4;
   opacity: 0.90;
   transform: translateY(14%) scale(0.80) rotate(-6deg);
-  animation: r5BudEmerge 3.1s cubic-bezier(0.22, 1, 0.36, 1) 0.60s forwards;
+  animation:
+    r5BudEmerge 4.9s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards,
+    r5BudSwayA 8.8s ease-in-out 5.55s infinite;
 }
 
-/* Final bit-for-bit untouched original painting cross-fades cleanly at completion */
+/* Reduced-motion static original layer (hidden during live animations) */
 .r5-stage-final {
-  z-index: 5;
+  z-index: 6;
   opacity: 0;
-  animation: r5FinalSettle 0.55s ease-out 4.05s forwards;
+  display: none;
 }
 
 @keyframes r5PetalUnfoldL {
@@ -268,44 +468,269 @@ body.v2-e.v2-e-r5 .r5-buddha-stage > .v2de-buddha-img {
   100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
 }
 
-@keyframes r5FinalSettle {
-  0%   { opacity: 0; }
-  100% { opacity: 1; }
+/* Continuous gentle breeze sway & organic petal breathing (closed periodic loops: zero snap!) */
+@keyframes r5WingSwayL {
+  0%, 100% { transform: rotate(0deg) scale(1) translateY(0); }
+  30%      { transform: rotate(-2.5deg) scale(1.018) translateY(-1.2%); }
+  68%      { transform: rotate(2.1deg) scale(0.992) translateY(0.8%); }
 }
 
-/* Accessibility: prefers-reduced-motion shows static untouched painting immediately */
+@keyframes r5WingSwayR {
+  0%, 100% { transform: rotate(0deg) scale(1) translateY(0); }
+  30%      { transform: rotate(2.5deg) scale(1.018) translateY(-1.2%); }
+  68%      { transform: rotate(-2.1deg) scale(0.992) translateY(0.8%); }
+}
+
+@keyframes r5CrownSway {
+  0%, 100% { transform: rotate(0deg) scale(1) translateY(0); }
+  30%      { transform: rotate(-1.6deg) scale(1.016) translateY(-1.5%); }
+  68%      { transform: rotate(1.6deg) scale(0.994) translateY(0.8%); }
+}
+
+@keyframes r5BudSwayA {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  32%      { transform: rotate(-3.6deg) translateY(-2.4%); }
+  70%      { transform: rotate(3.2deg) translateY(1.2%); }
+}
+
+@keyframes r5BudSwayB {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  35%      { transform: rotate(3.5deg) translateY(-2.2%); }
+  72%      { transform: rotate(-3.2deg) translateY(1.0%); }
+}
+
+/* Accessibility: prefers-reduced-motion shows static untouched paintings immediately */
 @media (prefers-reduced-motion: reduce) {
   .r5-hero-sky,
-  .r5-cloud-mist {
+  .r5-cloud-mist,
+  .r5-halo-aura,
+  .r5-halo-rays,
+  .r5-halo-rim,
+  .r5-welcome-pond,
+  .r5-welcome-leaf-wrap,
+  .r5-welcome-flower,
+  .r5-dewdrop-mover,
+  .r5-dewdrop-body {
     animation: none !important;
     transform: none !important;
+  }
+  .r5-hero-sky,
+  .r5-cloud-mist {
     opacity: 1 !important;
   }
+  .r5-golden-motes,
+  .r5-halo-rays,
+  .r5-halo-rim,
   .r5-stage-layer:not(.r5-stage-final) {
     display: none !important;
   }
   .r5-stage-final {
-    animation: none !important;
+    display: block !important;
     opacity: 1 !important;
+  }
+  .r5-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
-/* ---- 02. Welcome + Pure Land Tradition (Merged, Zero Duplicate Opening Hours) ---- */
+/* ---- 02. Welcome + Pure Land Tradition (Living Lotus, Rocking Leaf & Rolling Crystal Dewdrop) ---- */
 .r5-welcome-band {
   position: relative;
+  overflow: hidden;
   background-color: #FFFFFF;
-  background-image:
-    linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0.96) 52%, rgba(255, 255, 255, 0.42) 78%, rgba(255, 255, 255, 0.08) 100%),
-    url('../assets/welcome-lotus-v2de.jpg');
-  background-position: right center;
-  background-repeat: no-repeat;
-  background-size: cover;
   border-bottom: 1px solid #EFE6D8;
   padding: 50px 0 54px;
 }
 
+/* Right-anchored synchronized 16:9 real-artwork lotus pond stage */
+.r5-welcome-stage-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.r5-welcome-stage {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 108%;
+  min-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.r5-welcome-pond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: r5PondMistDrift 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes r5PondMistDrift {
+  0%, 100% { transform: scale(1.015) translate3d(0, 0, 0); }
+  50%      { transform: scale(1.04) translate3d(-0.8%, -0.4%, 0); }
+}
+
+/* Rocking Foreground Cupped Jade Lotus Leaf + Rolling Crystal Dewdrop Inside Cup */
+.r5-welcome-leaf-wrap {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  animation: r5LeafRock 11.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.r5-welcome-leaf-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+}
+
+@keyframes r5LeafRock {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  34%      { transform: rotate(1.75deg) translate3d(0.4%, 0.6%, 0); }
+  72%      { transform: rotate(-1.65deg) translate3d(-0.4%, -0.5%, 0); }
+}
+
+/* Crystal Dewdrop gliding naturally inside the cupped jade leaf basin in sync with leaf tilt! */
+.r5-dewdrop-mover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.r5-dewdrop-svg {
+  position: absolute;
+  /* Centered over the real jade leaf cup valley */
+  left: 50%;
+  top: 52%;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  overflow: visible;
+  animation: r5DewRoll 11.5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.r5-dewdrop-body {
+  transform-origin: 12px 12px;
+  animation: r5DewSquish 11.5s ease-in-out infinite;
+}
+
+@keyframes r5DewRoll {
+  /* Synchronized with r5LeafRock: tilts right (34%) -> dew glides right-down into basin; tilts left (72%) -> glides left-up */
+  0%, 100% { transform: translate3d(-18px, -10px, 0); }
+  22%      { transform: translate3d(2px, 5px, 0); }
+  38%      { transform: translate3d(26px, 12px, 0); }
+  52%      { transform: translate3d(18px, 15px, 0); }
+  74%      { transform: translate3d(-24px, -4px, 0); }
+  86%      { transform: translate3d(-28px, -11px, 0); }
+}
+
+@keyframes r5DewSquish {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  22%      { transform: scaleX(1.12) scaleY(0.90) rotate(12deg); }
+  38%      { transform: scaleX(0.95) scaleY(1.06) rotate(-4deg); }
+  55%      { transform: scaleX(1.08) scaleY(0.92) rotate(-10deg); }
+  74%      { transform: scaleX(0.96) scaleY(1.05) rotate(6deg); }
+}
+
+/* Radiant Pink-Gold Lotus Blossom & Stem swaying gracefully in counterpoint */
+.r5-welcome-flower {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  animation: r5WelcomeLotusSway 9.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes r5WelcomeLotusSway {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  32%      { transform: rotate(-2.45deg) scale(1.016) translateY(-0.5%); }
+  70%      { transform: rotate(2.35deg) scale(0.994) translateY(0.4%); }
+}
+
+/* Left-to-right luminous white veil protecting copy legibility while revealing the living lotus */
+.r5-welcome-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #FFFFFF 0%,
+    rgba(255, 255, 255, 0.97) 48%,
+    rgba(255, 255, 255, 0.50) 70%,
+    rgba(255, 255, 255, 0.04) 90%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.r5-welcome-band > .container {
+  position: relative;
+  z-index: 4;
+}
+
 .r5-welcome-inner {
   max-width: 660px;
+}
+
+/* ---- Modern Scroll-Reveal Choreography + Subtle Specular Sheen + Content-Visibility ---- */
+.r5-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 520px;
+}
+
+.r5-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.r5-reveal.r5-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+body.v2-e.v2-e-r5 .hero-v2de .btn-cta,
+.r5-practice-card {
+  position: relative;
+  overflow: hidden;
+}
+
+body.v2-e.v2-e-r5 .hero-v2de .btn-cta::after,
+.r5-practice-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 244, 212, 0.45) 50%, transparent 80%);
+  transform: skewX(-18deg);
+  transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+body.v2-e.v2-e-r5 .hero-v2de .btn-cta:hover::after,
+.r5-practice-card:hover::after {
+  left: 140%;
 }
 
 .r5-welcome-inner h2 {
@@ -773,11 +1198,22 @@ body.v2-e.v2-e-r5 .r5-buddha-stage > .v2de-buddha-img {
 
 @media (max-width: 780px) {
   .r5-welcome-band {
-    background-image:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.90) 68%, rgba(255, 255, 255, 0.72) 100%),
-      url('../assets/welcome-lotus-v2de.jpg');
-    background-position: right bottom;
     padding: 36px 0 38px;
+  }
+
+  .r5-welcome-stage {
+    right: -12%;
+    height: 100%;
+    opacity: 0.72;
+  }
+
+  .r5-welcome-veil {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 255, 255, 0.88) 60%,
+      rgba(255, 255, 255, 0.52) 100%
+    );
   }
 
   .r5-section {
