@@ -160,27 +160,26 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   will-change: transform, opacity;
 }
 
-/* Shimmering luminous ring strictly along the outer painted golden halo rim (never washes out Buddha's face) */
+/* Shimmering luminous golden ring strictly along the outer painted golden halo rim (clearly visible on both mobile & desktop, never washes out Buddha's face) */
 .r5-halo-rim {
   position: absolute;
   left: 48.78%;
   top: 19.14%;
-  width: 52%;
-  height: 39%;
+  width: 54%;
+  height: 40.5%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 3;
-  mix-blend-mode: screen;
   background: radial-gradient(
     circle,
-    transparent 62%,
-    rgba(255, 240, 178, 0.65) 78%,
-    rgba(255, 248, 212, 0.92) 86%,
-    rgba(252, 210, 110, 0.35) 94%,
+    transparent 60%,
+    rgba(232, 166, 52, 0.18) 74%,
+    rgba(244, 186, 68, 0.36) 83%,
+    rgba(232, 160, 48, 0.16) 92%,
     transparent 100%
   );
-  animation: r5HaloRimGlow 6.8s ease-in-out infinite;
+  animation: r5HaloRimGlow 5.0s ease-in-out infinite;
   will-change: opacity, transform;
 }
 
@@ -200,8 +199,8 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
 }
 
 @keyframes r5HaloRimGlow {
-  0%, 100% { opacity: 0.20; transform: translate(-50%, -50%) scale(0.985); }
-  50%      { opacity: 0.56; transform: translate(-50%, -50%) scale(1.03); }
+  0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.975); }
+  50%      { opacity: 0.85; transform: translate(-50%, -50%) scale(1.045); }
 }
 
 /* Feather-masked Buddha container (CSS mask auto-disabled once WebGL takes over, since GLSL computes feather per pixel!) */

@@ -216,21 +216,51 @@
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
 
-      // D. Analytic Golden Head Halo Animation (圓光動畫: breathing aura + rotating 12-spoke Buddha-light rays + rim)
+      // D. Analytic Golden Head Halo Animation (圓光動畫: serene, luminous & clearly visible on BOTH mobile & desktop!)
+      // Never darkens the original painting; combines soft breathing inner radiance, shimmering golden rim, and gentle expanding outer corona.
       vec2 hc = vec2(0.4878, 0.1914);
       vec2 hd = (v_uv - hc) * u_aspect;
       float hDist = length(hd);
-      vec2 faceD = (v_uv - vec2(0.495, 0.212)) / vec2(0.088, 0.078);
-      float outsideFace = smoothstep(0.88, 1.18, length(faceD));
-      float inHalo = smoothstep(0.188, 0.170, hDist) * outsideFace * smoothstep(0.285, 0.235, v_uv.y);
-      if (inHalo > 0.005) {
+      vec2 faceD = (v_uv - vec2(0.495, 0.220)) / vec2(0.098, 0.090);
+      float outsideFace = smoothstep(0.95, 1.24, length(faceD));
+      float aboveShoulders = smoothstep(0.300, 0.226, v_uv.y);
+
+      if (hDist < 0.31 && outsideFace > 0.005 && aboveShoulders > 0.005) {
         float ang = atan(hd.y, hd.x);
-        float rays = 0.5 + 0.5 * cos(ang * 12.0 - u_time * 0.34);
-        float rays2 = 0.5 + 0.5 * cos(ang * 24.0 + u_time * 0.22);
-        float breathe = 0.50 + 0.50 * sin(u_time * 0.90);
-        float rim = smoothstep(0.118, 0.168, hDist);
-        float glow = inHalo * (0.068 * breathe * (0.50 + 0.35 * rays + 0.15 * rays2) + 0.118 * rim * (0.45 + 0.55 * breathe));
-        col.rgb += vec3(1.0, 0.93, 0.68) * glow * col.a;
+        float breathe = 0.50 + 0.50 * sin(u_time * 1.15);
+        float rays12 = 0.50 + 0.50 * cos(ang * 12.0 - u_time * 0.30);
+        float rays24 = 0.50 + 0.50 * cos(ang * 24.0 + u_time * 0.18);
+        // Velvety soft beams (never sharp cartoon pinwheel spokes)
+        float softRays = 0.38 + 0.44 * rays12 + 0.18 * rays24;
+        float pulseWave = 0.50 + 0.50 * sin(hDist * 30.0 - u_time * 1.50);
+        float shimmerArc = 0.50 + 0.50 * cos(ang * 2.0 - u_time * 0.78);
+
+        // 1. Inner Halo Disk: pure luminous golden breath (zero darkening at trough!)
+        float innerMask = smoothstep(0.182, 0.158, hDist) * outsideFace * aboveShoulders;
+        if (innerMask > 0.005) {
+          float innerGlow = innerMask * (0.14 + 0.86 * breathe) * (0.64 + 0.36 * softRays) * (0.82 + 0.18 * pulseWave);
+          vec3 warmGold = vec3(1.00, 0.90, 0.54) * col.a;
+          col.rgb = mix(col.rgb, warmGold, innerGlow * 0.26);
+          col.rgb += vec3(0.22, 0.16, 0.04) * innerGlow * col.a;
+        }
+
+        // 2. Shimmering Sacred Halo Rim (圓光金環柔光流轉)
+        float dRim = (hDist - 0.172) / 0.018;
+        float rimBand = exp(-(dRim * dRim)) * outsideFace * aboveShoulders;
+        if (rimBand > 0.005) {
+          float rimPulse = rimBand * (0.18 + 0.82 * breathe) * (0.76 + 0.24 * shimmerArc);
+          vec3 rimGold = vec3(0.99, 0.82, 0.38) * col.a;
+          col.rgb = mix(col.rgb, rimGold, rimPulse * 0.44);
+          col.rgb += vec3(0.20, 0.14, 0.03) * rimPulse * col.a;
+        }
+
+        // 3. Soft Expanding Outer Dharma-Light Corona into ivory sky (clearly perceptible breathing halo on 390px phone!)
+        float outerMask = smoothstep(0.160, 0.184, hDist) * smoothstep(0.305, 0.188, hDist) * outsideFace * aboveShoulders;
+        if (outerMask > 0.005) {
+          float corona = outerMask * (0.48 + 0.52 * softRays) * (0.14 + 0.86 * breathe) * (0.84 + 0.16 * pulseWave);
+          vec3 coronaGold = vec3(0.98, 0.80, 0.38) * col.a;
+          col.rgb = mix(col.rgb, coronaGold, corona * 0.46);
+        }
       }
 
       // E. Generous Soft Edge Feather + strict premultiplied-alpha clamp (ZERO iOS Metal color wrap!)
@@ -903,7 +933,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261212t';
+    const cacheTag = window.R5_ANIM_VER || '20261213a';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
