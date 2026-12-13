@@ -216,8 +216,10 @@
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
 
-      // D. Analytic Golden Head Halo Animation (圓光動畫: serene, luminous & clearly visible on BOTH mobile & desktop!)
-      // Never darkens the original painting; combines soft breathing inner radiance, shimmering golden rim, and gentle expanding outer corona.
+      // D. Analytic Golden Head Halo Animation (圓光動畫: unmistakably visible & sacred on BOTH mobile & desktop!)
+      // Combines: (1) visibly gliding 12-spoke golden Dharma beams, (2) soft concentric expanding light ripples,
+      // (3) twin golden shimmer arcs orbiting the halo rim, and (4) warm outer corona into ivory sky.
+      // Strictly preserves 0.0 change on Amitabha's face, head & entire saffron robe!
       vec2 hc = vec2(0.4878, 0.1914);
       vec2 hd = (v_uv - hc) * u_aspect;
       float hDist = length(hd);
@@ -225,41 +227,54 @@
       float outsideFace = smoothstep(0.95, 1.24, length(faceD));
       float aboveShoulders = smoothstep(0.300, 0.226, v_uv.y);
 
-      if (hDist < 0.31 && outsideFace > 0.005 && aboveShoulders > 0.005) {
+      if (hDist < 0.34 && outsideFace > 0.005 && aboveShoulders > 0.005) {
         float ang = atan(hd.y, hd.x);
-        float breathe = 0.50 + 0.50 * sin(u_time * 1.15);
-        float rays12 = 0.50 + 0.50 * cos(ang * 12.0 - u_time * 0.30);
-        float rays24 = 0.50 + 0.50 * cos(ang * 24.0 + u_time * 0.18);
-        // Velvety soft beams (never sharp cartoon pinwheel spokes)
-        float softRays = 0.38 + 0.44 * rays12 + 0.18 * rays24;
-        float pulseWave = 0.50 + 0.50 * sin(hDist * 30.0 - u_time * 1.50);
-        float shimmerArc = 0.50 + 0.50 * cos(ang * 2.0 - u_time * 0.78);
+        float breathe = 0.50 + 0.50 * sin(u_time * 1.45);
+        // 12 gently gliding golden rays (clearly perceptible rotation within 1 second)
+        float rays12 = 0.50 + 0.50 * cos(ang * 12.0 - u_time * 0.65);
+        float rays24 = 0.50 + 0.50 * cos(ang * 24.0 + u_time * 0.36);
+        float beamShape = 0.72 * pow(max(0.0, rays12), 1.35) + 0.28 * rays24;
+        // Soft concentric golden light wave continuously radiating outward from the nimbus
+        float ripplePhase = 0.50 + 0.50 * sin(hDist * 34.0 - u_time * 2.25);
+        float lightRipple = pow(max(0.0, ripplePhase), 2.1);
+        // Twin luminous golden shimmer arcs gliding smoothly around the circular halo rim
+        float rimOrb = pow(max(0.0, 0.50 + 0.50 * cos(ang * 2.0 - u_time * 1.25)), 2.4);
 
-        // 1. Inner Halo Disk: pure luminous golden breath (zero darkening at trough!)
-        float innerMask = smoothstep(0.182, 0.158, hDist) * outsideFace * aboveShoulders;
+        // 1. Inner Halo Disk: warm amber-gold rotating rays + outward golden light ripples (zero darkening!)
+        float innerMask = smoothstep(0.184, 0.156, hDist) * outsideFace * aboveShoulders;
         if (innerMask > 0.005) {
-          float innerGlow = innerMask * (0.14 + 0.86 * breathe) * (0.64 + 0.36 * softRays) * (0.82 + 0.18 * pulseWave);
-          vec3 warmGold = vec3(1.00, 0.90, 0.54) * col.a;
-          col.rgb = mix(col.rgb, warmGold, innerGlow * 0.26);
-          col.rgb += vec3(0.22, 0.16, 0.04) * innerGlow * col.a;
+          float innerIntensity = innerMask * (0.36 + 0.64 * beamShape) * (0.45 + 0.55 * breathe);
+          float rippleGlow = innerMask * lightRipple * (0.55 + 0.45 * breathe);
+          // Warm saffron-gold tint on rotating rays + luminous sunlit cream-gold on expanding ripple crest
+          vec3 rayGold = vec3(0.99, 0.78, 0.28) * col.a;
+          vec3 crestLight = vec3(1.00, 0.94, 0.68) * col.a;
+          col.rgb = mix(col.rgb, rayGold, innerIntensity * 0.34);
+          col.rgb = mix(col.rgb, crestLight, rippleGlow * 0.36);
+          col.rgb += vec3(0.26, 0.19, 0.04) * (innerIntensity * 0.65 + rippleGlow * 0.85) * col.a;
         }
 
-        // 2. Shimmering Sacred Halo Rim (圓光金環柔光流轉)
-        float dRim = (hDist - 0.172) / 0.018;
+        // 2. Orbiting Twin Shimmer Arcs along the Sacred Halo Perimeter (圓光金環流光)
+        float dRim = (hDist - 0.172) / 0.019;
         float rimBand = exp(-(dRim * dRim)) * outsideFace * aboveShoulders;
         if (rimBand > 0.005) {
-          float rimPulse = rimBand * (0.18 + 0.82 * breathe) * (0.76 + 0.24 * shimmerArc);
-          vec3 rimGold = vec3(0.99, 0.82, 0.38) * col.a;
-          col.rgb = mix(col.rgb, rimGold, rimPulse * 0.44);
-          col.rgb += vec3(0.20, 0.14, 0.03) * rimPulse * col.a;
+          float rimBase = rimBand * (0.28 + 0.72 * breathe);
+          float rimSpark = rimBand * rimOrb * (0.65 + 0.35 * breathe);
+          vec3 richRimGold = vec3(0.98, 0.74, 0.22) * col.a;
+          vec3 brightRimSpark = vec3(1.00, 0.95, 0.72) * col.a;
+          col.rgb = mix(col.rgb, richRimGold, rimBase * 0.48);
+          col.rgb = mix(col.rgb, brightRimSpark, rimSpark * 0.62);
+          col.rgb += vec3(0.30, 0.22, 0.05) * (rimBase * 0.55 + rimSpark * 0.95) * col.a;
         }
 
-        // 3. Soft Expanding Outer Dharma-Light Corona into ivory sky (clearly perceptible breathing halo on 390px phone!)
-        float outerMask = smoothstep(0.160, 0.184, hDist) * smoothstep(0.305, 0.188, hDist) * outsideFace * aboveShoulders;
+        // 3. Expanding Outer Dharma-Light Corona & Radiating Beams into warm-ivory sky (unmistakable on 390px phone!)
+        float outerMask = smoothstep(0.158, 0.184, hDist) * smoothstep(0.335, 0.186, hDist) * outsideFace * aboveShoulders;
         if (outerMask > 0.005) {
-          float corona = outerMask * (0.48 + 0.52 * softRays) * (0.14 + 0.86 * breathe) * (0.84 + 0.16 * pulseWave);
-          vec3 coronaGold = vec3(0.98, 0.80, 0.38) * col.a;
-          col.rgb = mix(col.rgb, coronaGold, corona * 0.46);
+          float outerBeams = outerMask * (0.28 + 0.72 * beamShape) * (0.35 + 0.65 * breathe);
+          float outerRipple = outerMask * lightRipple * (0.50 + 0.50 * breathe);
+          vec3 coronaAmber = vec3(0.95, 0.71, 0.22) * col.a;
+          vec3 rippleGold = vec3(0.98, 0.80, 0.34) * col.a;
+          col.rgb = mix(col.rgb, coronaAmber, outerBeams * 0.58);
+          col.rgb = mix(col.rgb, rippleGold, outerRipple * 0.38);
         }
       }
 
@@ -933,7 +948,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261213a';
+    const cacheTag = window.R5_ANIM_VER || '20261213b';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
