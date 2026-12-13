@@ -127,9 +127,9 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   z-index: 0;
   background: radial-gradient(
     circle,
-    rgba(255, 242, 184, 0.88) 0%,
-    rgba(252, 218, 126, 0.62) 38%,
-    rgba(246, 198, 98, 0.26) 60%,
+    rgba(255, 246, 148, 0.88) 0%,
+    rgba(255, 234, 96, 0.56) 38%,
+    rgba(255, 226, 74, 0.24) 60%,
     rgba(252, 248, 241, 0) 78%
   );
   filter: blur(8px);
@@ -149,8 +149,8 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   z-index: 0;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(255, 224, 134, 0.44) 0deg 4deg,
-    rgba(255, 224, 134, 0) 10deg 20deg
+    rgba(255, 236, 98, 0.46) 0deg 4deg,
+    rgba(255, 236, 98, 0) 10deg 20deg
   );
   -webkit-mask-image: radial-gradient(circle, transparent 34%, rgba(0, 0, 0, 0.88) 49%, rgba(0, 0, 0, 0.35) 66%, transparent 78%);
   mask-image: radial-gradient(circle, transparent 34%, rgba(0, 0, 0, 0.88) 49%, rgba(0, 0, 0, 0.35) 66%, transparent 78%);
@@ -174,9 +174,9 @@ body.v2-e.v2-e-r5 .v2de-buddha-wrap::before {
   background: radial-gradient(
     circle,
     transparent 60%,
-    rgba(232, 166, 52, 0.18) 74%,
-    rgba(244, 186, 68, 0.36) 83%,
-    rgba(232, 160, 48, 0.16) 92%,
+    rgba(255, 228, 86, 0.18) 74%,
+    rgba(255, 238, 118, 0.34) 83%,
+    rgba(255, 226, 82, 0.14) 92%,
     transparent 100%
   );
   animation: r5HaloRimGlow 5.0s ease-in-out infinite;

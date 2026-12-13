@@ -142,35 +142,41 @@
     vec2 applyLotusSway(vec2 uv, vec2 baseUv, vec2 localCloud, vec2 center, vec2 calyx, vec2 rad, float t, float delay, float dur, float phase, float gust, float mask) {
       vec2 rel = (baseUv - center) / rad;
       float r2 = dot(rel, rel);
-      if (r2 >= 1.44 || mask < 0.005) return uv;
-      float w = smoothstep(1.20, 0.22, sqrt(r2)) * mask;
+      if (r2 >= 1.64 || mask < 0.005) return uv;
+      // Wide flat plateau across all petals -> outer & inner petals sway coherently together (ZERO petal tearing!)
+      float w = smoothstep(1.28, 0.56, sqrt(r2)) * mask;
 
-      // Replace local pixel-shearing cloud offset with coherent calyx cloud offset across the lotus petals -> ZERO petal tearing!
+      // Replace local pixel-shearing cloud offset with coherent calyx cloud offset across the lotus petals
       vec2 calyxCloud = cloudDriftAt(calyx, t) * mask;
       vec2 outUv = uv + (localCloud - calyxCloud) * w;
 
       float raw = clamp((t - delay) / dur, 0.0, 1.0);
       float openP = 1.0 - pow(1.0 - raw, 3.0);
+      float swayScale = 0.25 + 0.75 * openP;
 
-      // Smooth coherent pendulum sway around calyx (zero intra-petal shear!)
-      float swayAng = (0.20 + 0.80 * openP) * (
-        0.034 * sin(t * 0.78 + phase)
-        + 0.018 * gust * sin(t * 1.45 + phase * 1.3)
+      // Clearly perceptible, graceful pendulum sway (~5.2 deg + gentle breeze swell) + buoyant stem float around calyx
+      float wave = sin(t * 0.96 + phase);
+      float swayAng = swayScale * (
+        0.088 * wave
+        + 0.036 * gust * sin(t * 1.62 + phase * 1.3)
       );
-      return rotateAround(outUv, calyx, -swayAng * w, u_aspect);
+      vec2 rotated = rotateAround(outUv, calyx, -swayAng * w, u_aspect);
+      rotated.x -= w * swayScale * (0.0044 * wave);
+      rotated.y -= w * swayScale * (0.0026 * cos(t * 0.96 + phase));
+      return rotated;
     }
 
-    // Real-Painting 2-Keyframe Optical Bud-to-Bloom Unfurling (u_buds closed gongbi buds -> u_img original full bloom!)
-    // Zero ugly UV crushing: real hand-painted closed buds swell outward while original full petals unfold
-    // gracefully from center calyx to outer tips in a smooth radial bloom wave!
-    vec4 sampleBudStrip(vec2 fullUv) {
-      float stripY = clamp((fullUv.y - 0.73421927) / (1.0 - 0.73421927), 0.002, 0.998);
-      return texture2D(u_buds, vec2(clamp(fullUv.x, 0.002, 0.998), stripY));
+    // Real-Painting 3-Keyframe Optical Bud-to-Bloom Unfurling:
+    // Row 0 of u_buds = 0% Tight Closed Gongbi Bud -> Row 1 of u_buds = 48% Half-Open Graceful Cup -> u_img = 100% Original Full Bloom!
+    vec4 sampleAtlasStage(vec2 fullUv, float rowIdx) {
+      float localY = clamp((fullUv.y - 0.73421927) / (1.0 - 0.73421927), 0.004, 0.996);
+      float atlasY = (rowIdx + localY) * 0.5;
+      return texture2D(u_buds, vec2(clamp(fullUv.x, 0.002, 0.998), atlasY));
     }
 
     vec4 morphRealBudToBloom(vec4 baseCol, vec2 uvSwayed, vec2 center, vec2 calyx, vec2 rad, float t, float delay, float dur, float mask) {
       float raw = clamp((t - delay) / dur, 0.0, 1.0);
-      // Smooth meditative ease-in-out bloom progression (0.0 = real closed gongbi bud -> 1.0 = real full open lotus)
+      // Smooth meditative ease-in-out bloom progression (0.0 = closed bud -> 0.5 = half-open cup -> 1.0 = full original bloom)
       float p = raw * raw * (3.0 - 2.0 * raw);
       if (p >= 0.998 || mask < 0.005) return baseCol;
 
@@ -181,27 +187,43 @@
 
       vec2 dc = uvSwayed - calyx;
       float sideRatio = clamp(abs(dc.x) / max(0.01, rad.x), 0.0, 1.0);
-
-      // 1. Real Painted Closed Bud swells gently outward as it begins opening (0 -> p)
-      float budSwell = 1.0 / (1.0 + 0.26 * p);
-      vec2 budUv = calyx + vec2(dc.x * budSwell, dc.y * (1.0 + 0.05 * p));
-      budUv = rotateAround(budUv, calyx, (dc.x < 0.0 ? -1.0 : 1.0) * 0.11 * p * sideRatio, u_aspect);
-      vec4 budCol = sampleBudStrip(budUv);
-
-      // 2. Real Original Full-Bloom Lotus gently unfolds from a mild 1.26x cupped pose into 1.00x full open bloom
-      float furl = 1.0 - p;
-      vec2 openUv = calyx + vec2(dc.x * (1.0 + 0.26 * furl), dc.y * (1.0 - 0.06 * furl));
-      openUv = rotateAround(openUv, calyx, (dc.x < 0.0 ? 1.0 : -1.0) * 0.14 * furl * sideRatio, u_aspect);
-      vec4 openCol = texture2D(u_img, clamp(openUv, 0.001, 0.999));
-
-      // 3. Radial Center-to-Tip Unfurling Reveal Wave: inner petals open first, outer petals sweep gracefully outward!
       float distNorm = clamp(rOpen, 0.0, 1.15);
-      float reveal = smoothstep(distNorm * 0.36 - 0.18, distNorm * 0.36 + 0.34, p * 1.28);
-      // Guarantee exact 0.0 at p=0 (pure real closed bud) and exact 1.0 at p=1 (pure original full bloom)
-      reveal = mix(reveal, 0.0, smoothstep(0.08, 0.0, p));
-      reveal = mix(reveal, 1.0, smoothstep(0.92, 1.0, p));
 
-      vec4 morphed = mix(budCol, openCol, reveal);
+      vec4 morphed;
+      if (p < 0.50) {
+        // Phase A (0.00 -> 0.50): Tight Closed Bud (Row 0) swells & parts petals into Half-Open Cup (Row 1)
+        float q = p * 2.0;
+        vec2 uv0 = calyx + vec2(dc.x / (1.0 + 0.22 * q), dc.y * (1.0 + 0.04 * q));
+        uv0 = rotateAround(uv0, calyx, (dc.x < 0.0 ? -1.0 : 1.0) * 0.08 * q * sideRatio, u_aspect);
+        vec4 col0 = sampleAtlasStage(uv0, 0.0);
+
+        float qInv = 1.0 - q;
+        vec2 uv1 = calyx + vec2(dc.x * (1.0 + 0.20 * qInv), dc.y * (1.0 - 0.04 * qInv));
+        uv1 = rotateAround(uv1, calyx, (dc.x < 0.0 ? 1.0 : -1.0) * 0.10 * qInv * sideRatio, u_aspect);
+        vec4 col1 = sampleAtlasStage(uv1, 1.0);
+
+        float revA = smoothstep(distNorm * 0.30 - 0.16, distNorm * 0.30 + 0.32, q * 1.24);
+        revA = mix(revA, 0.0, smoothstep(0.08, 0.0, q));
+        revA = mix(revA, 1.0, smoothstep(0.92, 1.0, q));
+        morphed = mix(col0, col1, revA);
+      } else {
+        // Phase B (0.50 -> 1.00): Half-Open Cup (Row 1) unfurls gracefully outward into 100% Original Full Bloom (u_img)
+        float q = (p - 0.50) * 2.0;
+        vec2 uv1 = calyx + vec2(dc.x / (1.0 + 0.20 * q), dc.y * (1.0 + 0.04 * q));
+        uv1 = rotateAround(uv1, calyx, (dc.x < 0.0 ? -1.0 : 1.0) * 0.09 * q * sideRatio, u_aspect);
+        vec4 col1 = sampleAtlasStage(uv1, 1.0);
+
+        float qInv = 1.0 - q;
+        vec2 uv2 = calyx + vec2(dc.x * (1.0 + 0.18 * qInv), dc.y * (1.0 - 0.04 * qInv));
+        uv2 = rotateAround(uv2, calyx, (dc.x < 0.0 ? 1.0 : -1.0) * 0.10 * qInv * sideRatio, u_aspect);
+        vec4 col2 = texture2D(u_img, clamp(uv2, 0.001, 0.999));
+
+        float revB = smoothstep(distNorm * 0.32 - 0.16, distNorm * 0.32 + 0.32, q * 1.26);
+        revB = mix(revB, 0.0, smoothstep(0.08, 0.0, q));
+        revB = mix(revB, 1.0, smoothstep(0.92, 1.0, q));
+        morphed = mix(col1, col2, revB);
+      }
+
       return mix(baseCol, morphed, regionW);
     }
 
@@ -240,13 +262,13 @@
         uv = applyLotusSway(uv, v_uv, localCloud, vec2(0.706, 0.974), vec2(0.706, 0.992), vec2(0.052, 0.030), u_time, 1.00, 4.6, 5.1, gust, cloudLotus);
       }
 
-      // C. Amitabha's Handheld Pink Lotus: Continuous Gentle Sway around its Calyx (zero finger/robe movement!)
+      // C. Amitabha's Handheld Pink Lotus: Continuous Clearly Visible Gentle Sway around its Calyx (zero finger/robe movement!)
       if (handLotus > 0.005) {
         vec2 hlCalyx = vec2(0.568, 0.313);
-        float hlAng = 0.056 * sin(u_time * 0.92 + 0.35)
-                    + 0.028 * gust * sin(u_time * 1.85 + 0.9);
+        float hlAng = 0.088 * sin(u_time * 1.02 + 0.35)
+                    + 0.038 * gust * sin(u_time * 1.85 + 0.9);
         vec2 hlRot = rotateAround(uv, hlCalyx, -hlAng * handLotus, u_aspect);
-        hlRot.y += handLotus * 0.0018 * sin(u_time * 1.35);
+        hlRot.y += handLotus * 0.0024 * sin(u_time * 1.35);
         uv = hlRot;
       }
 
@@ -281,40 +303,41 @@
         // Twin luminous golden shimmer arcs gliding smoothly around the circular halo rim
         float rimOrb = pow(max(0.0, 0.50 + 0.50 * cos(ang * 2.0 - u_time * 1.25)), 2.4);
 
-        // 1. Inner Halo Disk: radiates RIGHT from Amitabha's exact pixel silhouette to the halo rim!
+        // 1. Inner Halo Disk: radiates pure sacred Buddha-gold RIGHT from Amitabha's exact pixel silhouette!
         float innerMask = smoothstep(0.184, 0.156, hDist) * haloAllowed;
         if (innerMask > 0.005) {
           float innerIntensity = innerMask * (0.36 + 0.64 * beamShape) * (0.45 + 0.55 * breathe);
           float rippleGlow = innerMask * lightRipple * (0.55 + 0.45 * breathe);
-          vec3 rayGold = vec3(0.99, 0.78, 0.28) * col.a;
-          vec3 crestLight = vec3(1.00, 0.94, 0.68) * col.a;
-          col.rgb = mix(col.rgb, rayGold, innerIntensity * 0.34);
+          vec3 rayGold = vec3(1.00, 0.90, 0.34) * col.a;
+          vec3 crestLight = vec3(1.00, 0.96, 0.70) * col.a;
+          col.rgb = mix(col.rgb, rayGold, innerIntensity * 0.32);
           col.rgb = mix(col.rgb, crestLight, rippleGlow * 0.36);
-          col.rgb += vec3(0.26, 0.19, 0.04) * (innerIntensity * 0.65 + rippleGlow * 0.85) * col.a;
+          col.rgb += vec3(0.24, 0.21, 0.04) * (innerIntensity * 0.65 + rippleGlow * 0.85) * col.a;
         }
 
-        // 2. Orbiting Twin Shimmer Arcs along the Sacred Halo Perimeter (圓光金環流光)
+        // 2. Orbiting Twin Shimmer Arcs along the Sacred Halo Perimeter (純淨金光金環流光)
         float dRim = (hDist - 0.172) / 0.019;
         float rimBand = exp(-(dRim * dRim)) * haloAllowed;
         if (rimBand > 0.005) {
           float rimBase = rimBand * (0.28 + 0.72 * breathe);
           float rimSpark = rimBand * rimOrb * (0.65 + 0.35 * breathe);
-          vec3 richRimGold = vec3(0.98, 0.74, 0.22) * col.a;
-          vec3 brightRimSpark = vec3(1.00, 0.95, 0.72) * col.a;
+          vec3 richRimGold = vec3(1.00, 0.88, 0.28) * col.a;
+          vec3 brightRimSpark = vec3(1.00, 0.96, 0.72) * col.a;
           col.rgb = mix(col.rgb, richRimGold, rimBase * 0.48);
           col.rgb = mix(col.rgb, brightRimSpark, rimSpark * 0.62);
-          col.rgb += vec3(0.30, 0.22, 0.05) * (rimBase * 0.55 + rimSpark * 0.95) * col.a;
+          col.rgb += vec3(0.26, 0.23, 0.04) * (rimBase * 0.55 + rimSpark * 0.95) * col.a;
         }
 
-        // 3. Expanding Outer Dharma-Light Corona & Radiating Beams into warm-ivory sky
-        float outerMask = smoothstep(0.158, 0.184, hDist) * smoothstep(0.335, 0.186, hDist) * haloAllowed;
+        // 3. Expanding Outer Dharma-Light Corona & Radiating Beams (PURE luminous Buddha-gold even across transparent sky col.a==0!)
+        float outerMask = smoothstep(0.162, 0.184, hDist) * smoothstep(0.325, 0.184, hDist) * haloAllowed;
         if (outerMask > 0.005) {
-          float outerBeams = outerMask * (0.28 + 0.72 * beamShape) * (0.35 + 0.65 * breathe);
-          float outerRipple = outerMask * lightRipple * (0.50 + 0.50 * breathe);
-          vec3 coronaAmber = vec3(0.95, 0.71, 0.22) * col.a;
-          vec3 rippleGold = vec3(0.98, 0.80, 0.34) * col.a;
-          col.rgb = mix(col.rgb, coronaAmber, outerBeams * 0.58);
-          col.rgb = mix(col.rgb, rippleGold, outerRipple * 0.38);
+          float outerBeams = outerMask * (0.34 + 0.66 * beamShape) * (0.42 + 0.58 * breathe);
+          float outerRipple = outerMask * lightRipple * (0.48 + 0.52 * breathe);
+          float glowA = clamp(outerBeams * 0.46 + outerRipple * 0.28, 0.0, 0.68);
+          vec3 pureGold = vec3(1.00, 0.91, 0.34);
+          // Premultiplied alpha compositing of pure luminous Buddha-gold rays into transparent outer sky
+          col.rgb = col.rgb * (1.0 - glowA) + pureGold * glowA;
+          col.a = col.a + glowA * (1.0 - col.a);
         }
       }
 
@@ -999,7 +1022,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261213d';
+    const cacheTag = window.R5_ANIM_VER || '20261213e';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
@@ -1024,7 +1047,7 @@
         alpha: true,
         premultiplied: true,
         premultiplyImg: true,
-        extraSrc: '../assets/r5-anim/buddha-buds-strip.webp?v=' + cacheTag,
+        extraSrc: '../assets/r5-anim/buddha-bloom-atlas.webp?v=' + cacheTag,
         extraUniform: 'u_buds',
         aspect: 900 / 1204,
         onReady: () => {
