@@ -107,6 +107,7 @@
     precision highp float;
     uniform sampler2D u_img;
     uniform sampler2D u_rig;
+    uniform sampler2D u_buds;
     uniform float u_time;
     uniform vec2 u_aspect;
     varying vec2 v_uv;
@@ -159,50 +160,49 @@
       return rotateAround(outUv, calyx, -swayAng * w, u_aspect);
     }
 
-    // True Bud-to-Full-Bloom compositor: at furl=1.0 folds the open lotus cleanly into a narrow upright
-    // pointed teardrop lotus bud while seamlessly showing soft auspicious cloud where the wide outer petals
-    // haven't unfurled yet; smoothly blooms outward into the 100% original open painting as furl -> 0.0!
-    vec4 blendBudToBloom(vec4 baseCol, vec2 uvSwayed, vec2 center, vec2 calyx, vec2 rad, vec2 cloudRefUv, float t, float delay, float dur, float mask) {
+    // Real-Painting 2-Keyframe Optical Bud-to-Bloom Unfurling (u_buds closed gongbi buds -> u_img original full bloom!)
+    // Zero ugly UV crushing: real hand-painted closed buds swell outward while original full petals unfold
+    // gracefully from center calyx to outer tips in a smooth radial bloom wave!
+    vec4 sampleBudStrip(vec2 fullUv) {
+      float stripY = clamp((fullUv.y - 0.73421927) / (1.0 - 0.73421927), 0.002, 0.998);
+      return texture2D(u_buds, vec2(clamp(fullUv.x, 0.002, 0.998), stripY));
+    }
+
+    vec4 morphRealBudToBloom(vec4 baseCol, vec2 uvSwayed, vec2 center, vec2 calyx, vec2 rad, float t, float delay, float dur, float mask) {
       float raw = clamp((t - delay) / dur, 0.0, 1.0);
-      // Gentle meditative ease-in-out bloom curve
-      float openP = raw * raw * (3.0 - 2.0 * raw);
-      float furl = 1.0 - openP;
-      if (furl <= 0.002 || mask < 0.005) return baseCol;
+      // Smooth meditative ease-in-out bloom progression (0.0 = real closed gongbi bud -> 1.0 = real full open lotus)
+      float p = raw * raw * (3.0 - 2.0 * raw);
+      if (p >= 0.998 || mask < 0.005) return baseCol;
 
       vec2 rel = (uvSwayed - center) / rad;
       float rOpen = length(rel);
-      if (rOpen >= 1.25) return baseCol;
+      if (rOpen >= 1.24) return baseCol;
+      float regionW = smoothstep(1.22, 0.78, rOpen) * mask;
 
-      // Smooth region mask covering the full open lotus footprint
-      float regionW = smoothstep(1.22, 0.68, rOpen) * mask;
       vec2 dc = uvSwayed - calyx;
-      // Normalized height above calyx (0 at base, 1 at petal tips) -> pinches upper half into pointed lotus bud tip!
-      float tipT = clamp((calyx.y - uvSwayed.y) / max(0.01, rad.y * 1.75), 0.0, 1.0);
+      float sideRatio = clamp(abs(dc.x) / max(0.01, rad.x), 0.0, 1.0);
 
-      // Compress horizontally into a plump classical teardrop lotus bud + slight upright rise
-      float xNarrow = 1.0 + furl * (1.30 + 0.68 * tipT);
-      float yRise = 1.0 - 0.06 * furl;
-      vec2 budRel = vec2(dc.x * xNarrow, dc.y * yRise + rad.y * 0.09 * furl);
+      // 1. Real Painted Closed Bud swells gently outward as it begins opening (0 -> p)
+      float budSwell = 1.0 / (1.0 + 0.26 * p);
+      vec2 budUv = calyx + vec2(dc.x * budSwell, dc.y * (1.0 + 0.05 * p));
+      budUv = rotateAround(budUv, calyx, (dc.x < 0.0 ? -1.0 : 1.0) * 0.11 * p * sideRatio, u_aspect);
+      vec4 budCol = sampleBudStrip(budUv);
 
-      // Cup left/right petals gracefully upward around calyx like real closed bud petals unfolding outward
-      float sideRatio = clamp(abs(budRel.x) / max(0.01, rad.x), 0.0, 1.0);
-      float cupAng = (dc.x < 0.0 ? 1.0 : -1.0) * 0.34 * furl * sideRatio;
-      vec2 budUv = rotateAround(calyx + budRel, calyx, cupAng, u_aspect);
+      // 2. Real Original Full-Bloom Lotus gently unfolds from a mild 1.26x cupped pose into 1.00x full open bloom
+      float furl = 1.0 - p;
+      vec2 openUv = calyx + vec2(dc.x * (1.0 + 0.26 * furl), dc.y * (1.0 - 0.06 * furl));
+      openUv = rotateAround(openUv, calyx, (dc.x < 0.0 ? 1.0 : -1.0) * 0.14 * furl * sideRatio, u_aspect);
+      vec4 openCol = texture2D(u_img, clamp(openUv, 0.001, 0.999));
 
-      // Check if mapped pixel lands inside the lotus flower or outside in the revealed auspicious clouds
-      float rBud = length((budUv - center) / rad);
-      float insideBud = smoothstep(1.04, 0.76, rBud);
+      // 3. Radial Center-to-Tip Unfurling Reveal Wave: inner petals open first, outer petals sweep gracefully outward!
+      float distNorm = clamp(rOpen, 0.0, 1.15);
+      float reveal = smoothstep(distNorm * 0.36 - 0.18, distNorm * 0.36 + 0.34, p * 1.28);
+      // Guarantee exact 0.0 at p=0 (pure real closed bud) and exact 1.0 at p=1 (pure original full bloom)
+      reveal = mix(reveal, 0.0, smoothstep(0.08, 0.0, p));
+      reveal = mix(reveal, 1.0, smoothstep(0.92, 1.0, p));
 
-      vec4 budCol = texture2D(u_img, clamp(budUv, 0.001, 0.999));
-      // Slightly deepen outer closed-bud petal tips like an unopened lotus bud, warming as it opens
-      budCol.rgb *= mix(1.0, 0.94 + 0.06 * tipT, furl * insideBud);
-
-      // Sample authentic adjacent painted auspicious cloud for the area revealed outside the closed bud
-      vec2 bgUv = clamp(cloudRefUv + vec2(dc.x * 0.18, dc.y * 0.22), 0.002, 0.998);
-      vec4 cloudCol = texture2D(u_img, bgUv);
-
-      vec4 composed = mix(cloudCol, budCol, insideBud);
-      return mix(baseCol, composed, regionW * smoothstep(0.0, 0.22, furl));
+      vec4 morphed = mix(budCol, openCol, reveal);
+      return mix(baseCol, morphed, regionW);
     }
 
     void main() {
@@ -252,14 +252,14 @@
 
       vec4 col = texture2D(u_img, clamp(uv, 0.001, 0.999));
 
-      // B2. True Closed-Bud -> Full-Bloom Opening Animation on Page Open (0.55s -> 5.85s, then 100% pure open painting!)
-      if (u_time < 6.2 && v_uv.y > 0.74 && cloudLotus > 0.005) {
-        col = blendBudToBloom(col, uv, vec2(0.340, 0.885), vec2(0.340, 0.916), vec2(0.128, 0.058), vec2(0.215, 0.905), u_time, 0.55, 4.8, cloudLotus);
-        col = blendBudToBloom(col, uv, vec2(0.558, 0.954), vec2(0.560, 0.974), vec2(0.106, 0.052), vec2(0.455, 0.935), u_time, 0.85, 5.0, cloudLotus);
-        col = blendBudToBloom(col, uv, vec2(0.932, 0.942), vec2(0.932, 0.962), vec2(0.068, 0.052), vec2(0.865, 0.865), u_time, 1.05, 4.8, cloudLotus);
-        col = blendBudToBloom(col, uv, vec2(0.236, 0.812), vec2(0.238, 0.830), vec2(0.042, 0.034), vec2(0.175, 0.815), u_time, 0.70, 4.4, cloudLotus);
-        col = blendBudToBloom(col, uv, vec2(0.842, 0.905), vec2(0.842, 0.922), vec2(0.044, 0.038), vec2(0.775, 0.895), u_time, 0.95, 4.5, cloudLotus);
-        col = blendBudToBloom(col, uv, vec2(0.076, 0.934), vec2(0.078, 0.950), vec2(0.042, 0.034), vec2(0.145, 0.925), u_time, 0.80, 4.5, cloudLotus);
+      // B2. Real Hand-Painted Closed Gongbi Buds -> Full Radiant Open Bloom (0.55s -> 6.0s, then 100% pure original painting!)
+      if (u_time < 6.4 && v_uv.y > 0.74 && cloudLotus > 0.005) {
+        // Crimson main lotus (left-front)
+        col = morphRealBudToBloom(col, uv, vec2(0.342, 0.885), vec2(0.342, 0.916), vec2(0.132, 0.062), u_time, 0.55, 4.6, cloudLotus);
+        // Violet main lotus (center-front)
+        col = morphRealBudToBloom(col, uv, vec2(0.562, 0.950), vec2(0.562, 0.974), vec2(0.110, 0.056), u_time, 0.90, 4.8, cloudLotus);
+        // Soft pink lotus (far-right)
+        col = morphRealBudToBloom(col, uv, vec2(0.938, 0.946), vec2(0.938, 0.968), vec2(0.072, 0.058), u_time, 1.20, 4.5, cloudLotus);
       }
 
       // D. Pixel-Exact Golden Head Halo Animation (圓光動畫: hugs Amitabha's exact hair/face/ear/neck/shoulder contour via rig.r!)
@@ -408,13 +408,20 @@
     let running = false;
     let startTs = 0;
 
-    Promise.all([loadImg(imgSrc), loadImg(rigSrc)])
-      .then(([img, rig]) => {
+    const loaders = [loadImg(imgSrc), loadImg(rigSrc)];
+    if (opts.extraSrc) loaders.push(loadImg(opts.extraSrc));
+
+    Promise.all(loaders)
+      .then(([img, rig, extra]) => {
         gl.useProgram(pInfo.prog);
         const tex0 = uploadTexture(gl, 0, img, true, !!opts.premultiplyImg);
         const tex1 = uploadTexture(gl, 1, rig, false, false);
+        const tex2 = extra ? uploadTexture(gl, 2, extra, true, !!opts.premultiplyImg) : null;
         gl.uniform1i(gl.getUniformLocation(pInfo.prog, 'u_img'), 0);
         gl.uniform1i(gl.getUniformLocation(pInfo.prog, 'u_rig'), 1);
+        if (tex2 && opts.extraUniform) {
+          gl.uniform1i(gl.getUniformLocation(pInfo.prog, opts.extraUniform), 2);
+        }
 
         const uTime = gl.getUniformLocation(pInfo.prog, 'u_time');
         const uAspect = gl.getUniformLocation(pInfo.prog, 'u_aspect');
@@ -426,6 +433,10 @@
           gl.bindTexture(gl.TEXTURE_2D, tex0);
           gl.activeTexture(gl.TEXTURE1);
           gl.bindTexture(gl.TEXTURE_2D, tex1);
+          if (tex2) {
+            gl.activeTexture(gl.TEXTURE2);
+            gl.bindTexture(gl.TEXTURE_2D, tex2);
+          }
           gl.bindBuffer(gl.ARRAY_BUFFER, pInfo.buf);
           gl.enableVertexAttribArray(pInfo.loc);
           gl.vertexAttribPointer(pInfo.loc, 2, gl.FLOAT, false, 0, 0);
@@ -988,7 +999,7 @@
 
   // ---- Boot All Living Stages + Viewport IntersectionObserver Auto-Pause ----
   function boot() {
-    const cacheTag = window.R5_ANIM_VER || '20261213c';
+    const cacheTag = window.R5_ANIM_VER || '20261213d';
     const heroEl = document.querySelector('.hero-v2de');
     const welcomeEl = document.querySelector('.r5-welcome-band');
     const upcomingEl = document.getElementById('home-upcoming');
@@ -1013,6 +1024,8 @@
         alpha: true,
         premultiplied: true,
         premultiplyImg: true,
+        extraSrc: '../assets/r5-anim/buddha-buds-strip.webp?v=' + cacheTag,
+        extraUniform: 'u_buds',
         aspect: 900 / 1204,
         onReady: () => {
           const masked = document.querySelector('.r5-buddha-masked');
