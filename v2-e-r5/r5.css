@@ -1800,6 +1800,10 @@ html:not([lang="en"]) .r6-en-only {
   white-space: nowrap;
 }
 
+body.v2-e.v2-e-r5 .v2de-tenet {
+  text-wrap: balance;
+}
+
 .r6-hon-sup {
   font-size: 0.6em;
   line-height: 0;
