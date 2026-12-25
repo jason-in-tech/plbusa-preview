@@ -1800,8 +1800,25 @@ html:not([lang="en"]) .r6-en-only {
   white-space: nowrap;
 }
 
-body.v2-e.v2-e-r5 .v2de-tenet {
+html:not([lang="en"]) body.v2-e.v2-e-r5 .v2de-tenet {
+  font-size: clamp(1.16rem, calc(0.92rem + 0.45vw), 1.36rem);
+  letter-spacing: 0.11em;
   text-wrap: balance;
+}
+
+.r7-clause {
+  display: inline-block;
+}
+
+.r7-ein {
+  white-space: nowrap;
+}
+
+.r7-fb-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
 }
 
 .r6-hon-sup {
@@ -1818,11 +1835,6 @@ body.v2-e.v2-e-r5 .v2de-tenet {
 
 .r5-event-meta li.r5-event-note-only {
   display: block;
-}
-
-html:not([lang="en"]) body.v2-e.v2-e-r5 .footer-grid {
-  border-bottom: none;
-  padding-bottom: 4px;
 }
 
 html:not([lang="en"]) #view-about .page-header {
@@ -1941,6 +1953,11 @@ html:not([lang="en"]) #view-about .page-h1 {
 }
 
 @media (max-width: 780px) {
+  html:not([lang="en"]) body.v2-e.v2-e-r5 .v2de-tenet {
+    font-size: 1.12rem;
+    letter-spacing: 0.08em;
+  }
+
   html:not([lang="en"]) #view-about .page-header {
     padding: 26px 0 22px;
   }
